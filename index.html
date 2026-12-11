@@ -1,0 +1,3044 @@
+<!DOCTYPE html>
+<html lang="kk" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sapar AI — Қазақстанның табиғатын бірге ашайық</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- PDF экспорт кітапханасы (html2pdf.js) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <!-- Интерактивті маршрут картасы (Leaflet.js) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
+
+    <!-- Кириллицаны толық қолдайтын шрифттер: Playfair Display, Manrope, Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+
+    <script>
+        // Tailwind конфигурациясы: Light және Dark режимдерге арналған түстер мен шрифттер
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Playfair Display"', 'Georgia', 'serif'],
+                        heading: ['"Manrope"', 'sans-serif'],
+                        sans: ['"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FCFBF7',
+                            100: '#F8F5EE',
+                            200: '#F1EFEA',
+                        },
+                        forest: {
+                            950: '#0A0F0D',
+                            900: '#12241D',
+                            800: '#143B2E',
+                            700: '#1D5240',
+                        },
+                        graphite: {
+                            900: '#131A17',
+                            800: '#1A2420',
+                            700: '#26332E',
+                        },
+                        sand: {
+                            200: '#EAE2D3',
+                            300: '#D8CCB6',
+                            400: '#B6A88E',
+                        },
+                        gold: {
+                            400: '#E2BE60',
+                            500: '#D4AF37',
+                            600: '#B88A3E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Жарық режим (Light Mode) дизайн токендері */
+        :root {
+            --bg-primary: #F8F5EE;
+            --bg-secondary: #EAE2D3;
+            --bg-surface: #FCFBF7;
+            --bg-subcard: #F1EFEA;
+            --text-primary: #10241D;
+            --text-secondary: #354C44;
+            --accent-forest: #143B2E;
+            --accent-gold: #B88A3E;
+            --glass-bg: rgba(252, 251, 247, 0.86);
+            --glass-border: rgba(184, 138, 62, 0.28);
+        }
+
+        /* Қараңғы режим (Dark Mode) дизайн токендері */
+        html.dark {
+            --bg-primary: #0A0F0D;
+            --bg-secondary: #12241D;
+            --bg-surface: #12241D;
+            --bg-subcard: #1A2420;
+            --text-primary: #F4EFE6;
+            --text-secondary: #BAC7C1;
+            --accent-forest: #1D5240;
+            --accent-gold: #D4AF37;
+            --glass-bg: rgba(18, 36, 29, 0.86);
+            --glass-border: rgba(212, 175, 55, 0.30);
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.35s ease, color 0.35s ease;
+            overflow-x: hidden;
+        }
+
+        /* Арнайы скроллбар */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+        ::-webkit-scrollbar-thumb { background: var(--accent-forest); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-gold); }
+
+        /* Glassmorphism панельдер */
+        .nature-glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .hero-glass {
+            background: rgba(10, 15, 13, 0.60);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(212, 175, 55, 0.38);
+        }
+
+        /* Жоғары контрастты беттер (Маршрут дизайнері, Бюджет калькуляторы, Карта) */
+        .planner-surface {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid rgba(20, 59, 46, 0.16);
+        }
+        html.dark .planner-surface {
+            border-color: rgba(212, 175, 55, 0.28);
+        }
+
+        .planner-subcard {
+            background-color: var(--bg-subcard);
+            color: var(--text-primary);
+            border: 1px solid rgba(20, 59, 46, 0.14);
+        }
+        html.dark .planner-subcard {
+            border-color: rgba(212, 175, 55, 0.22);
+        }
+
+        .planner-input {
+            background-color: #FFFFFF;
+            color: #10241D;
+            border: 1px solid rgba(20, 59, 46, 0.25);
+        }
+        html.dark .planner-input {
+            background-color: #1A2420;
+            color: #F4EFE6;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+        }
+
+        /* Басты экран фонының жұмсақ zoom анимациясы */
+        @keyframes cinematicZoom {
+            0% { transform: scale(1.02) translateY(0px); }
+            50% { transform: scale(1.08) translateY(-6px); }
+            100% { transform: scale(1.02) translateY(0px); }
+        }
+        .animate-cinematic-bg {
+            animation: cinematicZoom 26s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        /* Параллакс фоны */
+        .parallax-bg {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        @media (max-width: 768px) {
+            .parallax-bg { background-attachment: scroll; }
+        }
+
+        /* Scroll Reveal анимациясы */
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Карточка фото zoom және hover қозғалысы */
+        .editorial-card .card-photo {
+            transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .editorial-card:hover .card-photo { transform: scale(1.07); }
+        .editorial-card {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+        .editorial-card:hover { transform: translateY(-5px); }
+
+        /* Батырма стильдері */
+        .btn-nature-gold {
+            background: linear-gradient(135deg, #D4AF37 0%, #B88A3E 100%);
+            color: #0A0F0D;
+            transition: all 0.25s ease;
+        }
+        .btn-nature-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -6px rgba(212, 175, 55, 0.45);
+            filter: brightness(1.05);
+        }
+
+        .btn-nature-forest {
+            background: linear-gradient(135deg, #143B2E 0%, #1D5240 100%);
+            color: #F4EFE6;
+            transition: all 0.25s ease;
+        }
+        .btn-nature-forest:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -6px rgba(20, 59, 46, 0.42);
+            filter: brightness(1.08);
+        }
+
+        /* Картадағы реттік нөмірленген белгілер (1, 2, 3...) */
+        .route-seq-marker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #143B2E 0%, #1D5240 100%);
+            color: #F4EFE6;
+            font-family: 'Manrope', sans-serif;
+            font-weight: 800;
+            font-size: 13px;
+            border: 2.5px solid #D4AF37;
+            box-shadow: 0 6px 16px rgba(10, 15, 13, 0.5);
+            transition: transform 0.2s ease;
+        }
+        .route-seq-marker.is-active {
+            background: linear-gradient(135deg, #E2BE60 0%, #B88A3E 100%);
+            color: #0A0F0D;
+            border-color: #10241D;
+            transform: scale(1.2);
+            z-index: 999 !important;
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #pdf-print-sheet, #pdf-print-sheet * { visibility: visible; }
+            #pdf-print-sheet {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: #ffffff !important;
+                color: #10241D !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold-500 selection:text-forest-950">
+
+    <!-- Қалқымалы хабарламалар контейнері (Toast) -->
+    <div id="toast-container" class="fixed top-24 right-4 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
+
+    <!-- 1. ЖОҒАРҒЫ НАВИГАЦИЯ ТАҚТАСЫ -->
+    <header id="main-navbar" class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 border-b border-transparent">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Бренд логотипі -->
+                <a href="#hero" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 rounded-2xl bg-forest-800 dark:bg-forest-900 border border-gold-500/50 flex items-center justify-center text-gold-400 shadow-lg group-hover:scale-105 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M3 17l6-6 4 4 8-8M14 7h7v7"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span id="nav-brand-title" class="font-display text-2xl font-bold tracking-tight text-white transition-colors">
+                            Sapar <span class="italic text-gold-400">AI</span>
+                        </span>
+                        <span id="nav-brand-sub" class="block text-[10px] font-heading font-bold uppercase tracking-[0.22em] text-sand-200/90 transition-colors">
+                            Қазақстан • Эко-саяхат
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Негізгі мәзір -->
+                <nav id="nav-links" class="hidden xl:flex items-center gap-6 text-sm font-heading font-semibold text-white/95 transition-colors">
+                    <a href="#destinations" class="hover:text-gold-400 transition-colors">Каталог (11)</a>
+                    <a href="#ai-planner" class="hover:text-gold-400 transition-colors">Сапар құрастыру</a>
+                    <a href="#ai-assistant-studio" class="hover:text-gold-400 transition-colors">Sapar AI ИИ</a>
+                    <a href="#route-map-section" class="hover:text-gold-400 transition-colors">Маршрут картасы</a>
+                    <a href="#trip-history-section" class="hover:text-gold-400 transition-colors">Сапар тарихы</a>
+                    <a href="#tips-weather" class="hover:text-gold-400 transition-colors">Кеңестер & Ауа райы</a>
+                    <a href="#about-contact" class="hover:text-gold-400 transition-colors">Байланыс</a>
+                </nav>
+
+                <!-- Оң жақ басқару батырмалары -->
+                <div class="flex items-center gap-2 sm:gap-2.5">
+                    <button type="button" onclick="openFavoritesDrawer()" id="fav-nav-btn" class="relative p-2.5 rounded-2xl bg-white/15 hover:bg-white/25 dark:bg-graphite-800/85 border border-white/20 dark:border-gold-500/35 text-white transition-all flex items-center gap-1.5" title="Таңдаулы орындар">
+                        <span class="text-rose-400 text-base">♥</span>
+                        <span id="fav-count-badge" class="text-xs font-heading font-extrabold">2</span>
+                    </button>
+
+                    <button type="button" onclick="toggleTheme()" id="theme-toggle-btn" class="p-2.5 rounded-2xl bg-white/15 hover:bg-white/25 dark:bg-graphite-800/85 border border-white/20 dark:border-gold-500/35 text-white transition-all flex items-center gap-2" title="Жарық / Қараңғы режим" aria-label="Режимді ауыстыру">
+                        <svg id="icon-sun" class="hidden w-5 h-5 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                        <svg id="icon-moon" class="w-5 h-5 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                        </svg>
+                        <span id="theme-label" class="hidden 2xl:inline text-xs font-heading font-bold">Қараңғы</span>
+                    </button>
+
+                    <button type="button" onclick="toggleChatModal()" class="hidden sm:flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-gold-400/45 text-white text-xs font-heading font-bold transition-all">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span>Sapar AI</span>
+                    </button>
+
+                    <a href="#ai-planner" class="hidden md:inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl btn-nature-gold text-xs font-heading font-extrabold shadow-lg">
+                        <span>Сапар құру</span>
+                    </a>
+
+                    <button type="button" onclick="toggleMobileMenu()" id="mobile-menu-btn" class="xl:hidden p-2.5 rounded-2xl bg-white/15 text-white border border-white/20" aria-label="Мәзірді ашу">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Мобильді мәзір -->
+        <div id="mobile-menu" class="hidden xl:hidden nature-glass mx-4 mt-2 rounded-3xl p-5 shadow-2xl border border-gold-500/35">
+            <div class="grid grid-cols-2 gap-2 font-heading font-bold text-sm">
+                <a href="#hero" onclick="toggleMobileMenu()" class="px-4 py-3 rounded-2xl hover:bg-forest-800/10 dark:hover:bg-white/10 transition-colors">Басты бет</a>
+                <a href="#destinations" onclick="toggleMobileMenu()" class="px-4 py-3 rounded-2xl hover:bg-forest-800/10 dark:hover:bg-white/10 transition-colors">Каталог (11)</a>
+                <a href="#ai-planner" onclick="toggleMobileMenu()" class="px-4 py-3 rounded-2xl hover:bg-forest-800/10 dark:hover:bg-white/10 transition-colors">Сапар құрастыру</a>
+                <a href="#ai-assistant-studio" onclick="toggleMobileMenu()" class="px-4 py-3 rounded-2xl hover:bg-forest-800/10 dark:hover:bg-white/10 transition-colors">Sapar AI ИИ</a>
+                <a href="#route-map-section" onclick="toggleMobileMenu()" class="px-4 py-3 rounded-2xl hover:bg-forest-800/10 dark:hover:bg-white/10 transition-colors">Маршрут картасы</a>
+                <a href="#trip-history-section" onclick="toggleMobileMenu()" class="px-4 py-3 rounded-2xl hover:bg-forest-800/10 dark:hover:bg-white/10 transition-colors">Сапар тарихы</a>
+                <a href="#tips-weather" onclick="toggleMobileMenu()" class="px-4 py-3 rounded-2xl hover:bg-forest-800/10 dark:hover:bg-white/10 transition-colors">Кеңестер & Ауа райы</a>
+                <a href="#about-contact" onclick="toggleMobileMenu()" class="px-4 py-3 rounded-2xl hover:bg-forest-800/10 dark:hover:bg-white/10 transition-colors">Байланыс</a>
+            </div>
+            <div class="mt-4 pt-4 border-t border-gold-500/20 flex flex-col sm:flex-row gap-2.5">
+                <button type="button" onclick="toggleMobileMenu(); toggleChatModal();" class="flex-1 py-3 rounded-2xl btn-nature-forest text-sm font-heading font-bold">Sapar AI Көмекшісі</button>
+                <button type="button" onclick="toggleMobileMenu(); openFavoritesDrawer();" class="flex-1 py-3 rounded-2xl btn-nature-gold text-sm font-heading font-extrabold">♥ Таңдаулы орындар</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. ТОЛЫҚ ЭКРАНДЫ БАСТЫ БӨЛІМ (FULL-SCREEN HERO + 7 ТАБИҒАТ КӨРІНІСІ) -->
+    <section id="hero" class="relative min-h-screen w-full flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0 overflow-hidden bg-forest-950">
+            <img id="hero-bg-image"
+                 src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2000&q=85"
+                 onerror="this.src='https://placehold.co/1920x1080/0A0F0D/D4AF37?text=Sapar+AI+%E2%80%A2+%D0%90%D0%BB%D0%B0%D1%82%D0%B0%D1%83'"
+                 alt="Алатаудың қарлы шыңдары"
+                 class="w-full h-full object-cover animate-cinematic-bg opacity-90 transition-opacity duration-500">
+            <div class="absolute inset-0 bg-gradient-to-b from-forest-950/75 via-forest-950/45 to-forest-950/90"></div>
+        </div>
+
+        <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16 text-center text-white">
+            <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full hero-glass text-gold-400 text-xs sm:text-sm font-heading font-semibold tracking-wide mb-7 shadow-xl">
+                <span>✦</span>
+                <span>Қазақстанның табиғатына арналған премиум AI-экожүйе</span>
+            </div>
+
+            <h1 class="font-display text-4xl sm:text-6xl lg:text-7xl font-bold leading-[1.08] tracking-tight max-w-5xl mx-auto drop-shadow-2xl">
+                Қазақстанның табиғатын <span class="italic text-gold-400">бірге ашайық</span>
+            </h1>
+
+            <p class="mt-6 text-base sm:text-xl text-cream-100/95 max-w-2xl mx-auto font-normal leading-relaxed">
+                Өзіңе ұнайтын бағытты таңда. Қалғанын <span class="text-gold-400 font-semibold">Sapar AI</span> жоспарлайды.
+            </p>
+
+            <!-- Жылдам маршрут сұранысы -->
+            <div class="mt-10 max-w-3xl mx-auto hero-glass p-2.5 rounded-3xl shadow-2xl">
+                <form onsubmit="handleHeroPrompt(event)" class="flex flex-col sm:flex-row gap-2.5">
+                    <div class="flex-1 flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/10 border border-white/15">
+                        <span class="text-gold-400 text-lg">🧭</span>
+                        <input type="text" id="hero-search-input"
+                               placeholder="Қайда барғыңыз келеді? Мысалы: Көлсай, 3 күн..."
+                               class="w-full bg-transparent text-white placeholder-sand-200/75 text-sm sm:text-base focus:outline-none">
+                    </div>
+                    <button type="submit" class="px-7 py-3.5 rounded-2xl btn-nature-gold font-heading font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shrink-0">
+                        <span>Маршрут құру</span>
+                        <span>→</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- 7 табиғат фонын ауыстыру панелі -->
+            <div class="mt-10">
+                <p class="text-[11px] font-heading font-bold uppercase tracking-[0.2em] text-sand-200/80 mb-3">
+                    Қазақстанның 7 табиғат көрінісін тамашалаңыз:
+                </p>
+                <div id="hero-backdrop-switcher" class="flex flex-wrap items-center justify-center gap-2"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. ТУРИСТІК ОРЫНДАР КАТАЛОГЫ (11 ӨҢІР МЕН ОРЫН) -->
+    <section id="destinations" class="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-6 reveal-on-scroll">
+            <div>
+                <span class="text-xs font-heading font-bold uppercase tracking-[0.22em] text-gold-600 dark:text-gold-400">
+                    Қазақстанның 11 өңірі мен інжу-маржаны
+                </span>
+                <h2 class="font-display text-4xl sm:text-5xl font-bold mt-2 leading-tight">
+                    Туристік орындар <span class="italic text-gold-600 dark:text-gold-400">каталогы</span>
+                </h2>
+                <p class="mt-2.5 text-sm sm:text-base opacity-80 max-w-2xl">
+                    Әр өңірдің шынайы географиясы, ауа райы ақпараты, бару кеңестері, таңдаулыларға сақтау және 2GIS / Google Maps сілтемелері.
+                </p>
+            </div>
+
+            <!-- Іздеу жолағы -->
+            <div class="w-full lg:w-80">
+                <div class="relative">
+                    <input type="text" id="catalog-search-input" oninput="handleCatalogSearch(this.value)"
+                           placeholder="Орын немесе өңір іздеу..."
+                           class="w-full pl-10 pr-4 py-3 rounded-2xl nature-glass text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500">
+                    <span class="absolute left-3.5 top-3.5 text-gold-500">🔍</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Өңірлік сүзгілер -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-8 reveal-on-scroll">
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="filterNatureCards('Барлығы')" data-region="Барлығы" class="nature-filter-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-heading font-bold bg-forest-800 dark:bg-gold-500 text-white dark:text-forest-950 shadow-md transition-all">
+                    Барлығы (11)
+                </button>
+                <button type="button" onclick="filterNatureCards('Оңтүстік және Алматы')" data-region="Оңтүстік және Алматы" class="nature-filter-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-heading font-semibold nature-glass hover:border-gold-500 transition-all">
+                    Алматы & Оңтүстік
+                </button>
+                <button type="button" onclick="filterNatureCards('Солтүстік және Орталық')" data-region="Солтүстік және Орталық" class="nature-filter-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-heading font-semibold nature-glass hover:border-gold-500 transition-all">
+                    Астана & Бурабай
+                </button>
+                <button type="button" onclick="filterNatureCards('Батыс және Маңғыстау')" data-region="Батыс және Маңғыстау" class="nature-filter-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-heading font-semibold nature-glass hover:border-gold-500 transition-all">
+                    Маңғыстау & Бозжыра
+                </button>
+                <button type="button" onclick="filterNatureCards('Шығыс Қазақстан')" data-region="Шығыс Қазақстан" class="nature-filter-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-heading font-semibold nature-glass hover:border-gold-500 transition-all">
+                    Шығыс & Қатонқарағай
+                </button>
+                <button type="button" onclick="filterNatureCards('Таңдаулылар')" data-region="Таңдаулылар" class="nature-filter-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-heading font-semibold nature-glass hover:border-gold-500 transition-all flex items-center gap-1.5">
+                    <span class="text-rose-500">♥</span>
+                    <span>Таңдаулылар (<span id="filter-fav-count">2</span>)</span>
+                </button>
+            </div>
+            <div id="catalog-result-info" class="text-xs font-heading font-bold opacity-75">
+                11 туристік орын көрсетілуде
+            </div>
+        </div>
+
+        <!-- Асимметриялық редакциялық карточкалар торы -->
+        <div id="editorial-nature-grid" class="grid grid-cols-1 md:grid-cols-12 gap-6"></div>
+    </section>
+
+    <!-- 4. SAPAR AI — ИНТЕЛЛЕКТУАЛДЫ САПАР ҚҰРАСТЫРУ ЖҮЙЕСІ ЖӘНЕ БЮДЖЕТ КАЛЬКУЛЯТОРЫ -->
+    <section id="ai-planner" class="py-24 sm:py-32 relative parallax-bg" style="background-image: url('https://images.unsplash.com/photo-1580834341580-8c17a3a630ca?auto=format&fit=crop&w=2000&q=85');">
+        <div class="absolute inset-0 bg-cream-100/92 dark:bg-forest-950/92 backdrop-blur-sm transition-colors duration-500"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14 reveal-on-scroll">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-forest-800/15 dark:bg-gold-500/20 text-forest-900 dark:text-gold-400 text-xs font-heading font-bold uppercase tracking-[0.2em] mb-4">
+                    <span>✦</span>
+                    <span>Маршрут дизайнері • Бюджет калькуляторы • PDF</span>
+                </div>
+                <h2 class="font-display text-4xl sm:text-5xl font-bold text-forest-950 dark:text-cream-50">
+                    Сапар жоспары және <span class="italic text-gold-600 dark:text-gold-400">Бюджет</span> калькуляторы
+                </h2>
+                <p class="mt-4 text-sm sm:text-base text-forest-900/90 dark:text-cream-100/90 leading-relaxed">
+                    Шығатын қаланы, бағытты, күн санын (1–7 күн), көлік түрін және қызығушылықтарды таңдаңыз — Sapar AI әр күнге қайталанбайтын орындармен маршрут құрап, шығындарды теңгемен есептейді.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start reveal-on-scroll">
+                <!-- Сол жақ: Параметрлер формасы -->
+                <div class="lg:col-span-5 planner-surface rounded-[2rem] p-6 sm:p-8 shadow-2xl">
+                    <form id="sapar-planner-form" onsubmit="handleGeneratePlan(event)" class="space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="plan-origin-city" class="block text-xs font-heading font-extrabold uppercase tracking-wider text-forest-900 dark:text-gold-400 mb-1.5">
+                                    1. Шығатын қала
+                                </label>
+                                <select id="plan-origin-city" class="w-full px-3.5 py-3 rounded-2xl planner-input font-heading font-bold text-sm focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                    <option value="Орал" selected>Орал</option>
+                                    <option value="Астана">Астана</option>
+                                    <option value="Алматы">Алматы</option>
+                                    <option value="Шымкент">Шымкент</option>
+                                    <option value="Ақтау">Ақтау</option>
+                                    <option value="Өскемен">Өскемен</option>
+                                    <option value="Көкшетау">Көкшетау</option>
+                                    <option value="Түркістан">Түркістан</option>
+                                    <option value="Қарағанды">Қарағанды</option>
+                                    <option value="Ақтөбе">Ақтөбе</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="plan-dest-select" class="block text-xs font-heading font-extrabold uppercase tracking-wider text-forest-900 dark:text-gold-400 mb-1.5">
+                                    2. Баратын өңір / қала
+                                </label>
+                                <select id="plan-dest-select" onchange="onSelectDestChange(this.value)" class="w-full px-3.5 py-3 rounded-2xl planner-input font-heading font-bold text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"></select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="planner-subcard p-3.5 rounded-2xl">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label for="plan-days-slider" class="text-xs font-heading font-extrabold">3. Ұзақтығы (1–7 күн)</label>
+                                    <span id="plan-days-badge" class="px-2.5 py-0.5 rounded-lg bg-forest-800 text-gold-400 font-heading font-extrabold text-xs">3 күн</span>
+                                </div>
+                                <input type="range" id="plan-days-slider" min="1" max="7" value="3" oninput="updateDaysBadge(this.value)"
+                                       class="w-full h-2 bg-sand-300 dark:bg-graphite-700 rounded-lg appearance-none cursor-pointer accent-gold-500">
+                                <div class="flex justify-between text-[10px] font-heading font-bold opacity-75 mt-1">
+                                    <span>1 күн</span>
+                                    <span>3 күн</span>
+                                    <span>5 күн</span>
+                                    <span>7 күн</span>
+                                </div>
+                            </div>
+
+                            <div class="planner-subcard p-3.5 rounded-2xl">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label for="plan-travelers-slider" class="text-xs font-heading font-extrabold">4. Саяхатшылар</label>
+                                    <span id="plan-travelers-badge" class="px-2.5 py-0.5 rounded-lg bg-forest-800 text-gold-400 font-heading font-extrabold text-xs">2 адам</span>
+                                </div>
+                                <input type="range" id="plan-travelers-slider" min="1" max="10" value="2" oninput="updateTravelersBadge(this.value)"
+                                       class="w-full h-2 bg-sand-300 dark:bg-graphite-700 rounded-lg appearance-none cursor-pointer accent-gold-500">
+                                <div class="flex justify-between text-[10px] font-heading font-bold opacity-75 mt-1">
+                                    <span>1</span>
+                                    <span>4</span>
+                                    <span>7</span>
+                                    <span>10</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="plan-transport-select" class="block text-xs font-heading font-extrabold uppercase tracking-wider text-forest-900 dark:text-gold-400 mb-1.5">
+                                5. Көлік түрі
+                            </label>
+                            <select id="plan-transport-select" class="w-full px-4 py-3 rounded-2xl planner-input font-heading font-bold text-sm focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                <option value="Жеке автокөлік / Жол талғамайтын көлік" selected>🚙 Жеке автокөлік / Жол талғамайтын 4x4</option>
+                                <option value="Ұшақ">✈️ Ұшақ + жергілікті трансфер</option>
+                                <option value="Пойыз">🚆 Пойыз + жергілікті көлік</option>
+                                <option value="Туристік автобус">🚌 Туристік автобус / Топтық тур</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-heading font-extrabold uppercase tracking-wider text-forest-900 dark:text-gold-400 mb-2">
+                                6. Бюджет деңгейі
+                            </label>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="plan_budget" value="Эконом" class="peer sr-only">
+                                    <div class="p-3 rounded-2xl planner-subcard text-center peer-checked:border-2 peer-checked:border-gold-500 peer-checked:bg-gold-500/20 transition-all">
+                                        <div class="text-lg">🎒</div>
+                                        <div class="text-xs font-heading font-extrabold mt-0.5">Эконом</div>
+                                        <div class="text-[10px] font-semibold opacity-80">Үнемді</div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="plan_budget" value="Стандарт" class="peer sr-only" checked>
+                                    <div class="p-3 rounded-2xl planner-subcard text-center peer-checked:border-2 peer-checked:border-gold-500 peer-checked:bg-gold-500/20 transition-all">
+                                        <div class="text-lg">🧭</div>
+                                        <div class="text-xs font-heading font-extrabold mt-0.5">Стандарт</div>
+                                        <div class="text-[10px] font-semibold opacity-80">Оңтайлы</div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="plan_budget" value="Премиум" class="peer sr-only">
+                                    <div class="p-3 rounded-2xl planner-subcard text-center peer-checked:border-2 peer-checked:border-gold-500 peer-checked:bg-gold-500/20 transition-all">
+                                        <div class="text-lg">👑</div>
+                                        <div class="text-xs font-heading font-extrabold mt-0.5">Премиум</div>
+                                        <div class="text-[10px] font-semibold opacity-80">Жайлы</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-heading font-extrabold uppercase tracking-wider text-forest-900 dark:text-gold-400 mb-2">
+                                7. Қызығушылықтарыңыз
+                            </label>
+                            <div class="flex flex-wrap gap-2" id="plan-interests-group">
+                                <button type="button" data-interest="Табиғат және таулар" onclick="toggleInterestTag(this)"
+                                        class="interest-chip is-selected px-3 py-1.5 rounded-xl text-xs font-heading font-bold bg-forest-800 text-gold-400 border border-gold-500/50 transition-all">
+                                    🏔️ Табиғат және таулар
+                                </button>
+                                <button type="button" data-interest="Мәдениет және тарих" onclick="toggleInterestTag(this)"
+                                        class="interest-chip px-3 py-1.5 rounded-xl text-xs font-heading font-bold planner-subcard border border-transparent hover:border-gold-500 transition-all">
+                                    🏛️ Мәдениет және тарих
+                                </button>
+                                <button type="button" data-interest="Белсенді демалыс" onclick="toggleInterestTag(this)"
+                                        class="interest-chip is-selected px-3 py-1.5 rounded-xl text-xs font-heading font-bold bg-forest-800 text-gold-400 border border-gold-500/50 transition-all">
+                                    🥾 Белсенді демалыс
+                                </button>
+                                <button type="button" data-interest="Гастрономия" onclick="toggleInterestTag(this)"
+                                        class="interest-chip px-3 py-1.5 rounded-xl text-xs font-heading font-bold planner-subcard border border-transparent hover:border-gold-500 transition-all">
+                                    🍲 Гастрономия
+                                </button>
+                                <button type="button" data-interest="Фотосурет және этно-ауыл" onclick="toggleInterestTag(this)"
+                                        class="interest-chip px-3 py-1.5 rounded-xl text-xs font-heading font-bold planner-subcard border border-transparent hover:border-gold-500 transition-all">
+                                    📸 Фотосурет және этно-ауыл
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-4 px-6 rounded-2xl btn-nature-gold font-heading font-extrabold text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-xl">
+                            <span>✦</span>
+                            <span>Сапарды құрастыру және Картаға түсіру</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Оң жақ: Маршрут нәтижесі -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div id="plan-loader" class="hidden planner-surface rounded-[2rem] p-12 text-center space-y-4 shadow-2xl">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-forest-800 text-gold-400 flex items-center justify-center">
+                            <svg class="w-8 h-8 animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="font-display text-2xl font-bold">Sapar AI қайталанбайтын маршрут құруда...</h3>
+                        <p class="text-sm opacity-80 max-w-md mx-auto">Әр күнге бөлек орындар таңдалып, бюджет сметасы мен карта белгілері реттелуде.</p>
+                    </div>
+
+                    <div id="plan-output-card" class="planner-surface rounded-[2rem] overflow-hidden shadow-2xl">
+                        <div class="relative h-60 sm:h-64 bg-forest-950 text-white overflow-hidden">
+                            <img id="out-banner-img" src="https://images.unsplash.com/photo-1580834341580-8c17a3a630ca?auto=format&fit=crop&w=1200&q=80" alt="Маршрут" class="w-full h-full object-cover opacity-65">
+                            <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/55 to-transparent"></div>
+
+                            <div class="absolute inset-0 p-6 sm:p-8 flex flex-col justify-between">
+                                <div class="flex flex-wrap justify-between items-center gap-2">
+                                    <span id="out-style-badge" class="px-3.5 py-1 rounded-full bg-gold-500 text-forest-950 text-xs font-heading font-extrabold uppercase tracking-wider">Орал → Көлсай көлдері</span>
+                                    <span id="out-coords-badge" class="px-3.5 py-1 rounded-full bg-forest-950/85 backdrop-blur-md text-gold-400 text-xs font-heading font-bold border border-gold-500/40">🚙 Жеке автокөлік</span>
+                                </div>
+
+                                <div class="flex flex-wrap justify-between items-end gap-4">
+                                    <div>
+                                        <h3 id="out-title" class="font-display text-3xl sm:text-4xl font-bold text-white leading-tight">Көлсай көлдері</h3>
+                                        <p id="out-subtitle" class="text-cream-100 text-xs sm:text-sm mt-1">3 күндік • 2 адамға арналған сапар жоспары</p>
+                                    </div>
+                                    <div class="bg-forest-950/90 backdrop-blur-md border border-gold-500/50 rounded-2xl p-3.5 text-right">
+                                        <div class="text-[11px] text-sand-200 font-semibold">Жалпы бюджет сметасы</div>
+                                        <div id="out-cost" class="font-heading text-xl sm:text-2xl font-extrabold text-gold-400">0 ₸</div>
+                                        <div id="out-budget-tag" class="text-[11px] text-cream-100 font-medium">Стандарт • 2 адам</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Экспорт және бағыт батырмалары -->
+                        <div class="px-6 py-3.5 planner-subcard border-b border-forest-800/15 dark:border-gold-500/20 flex flex-wrap items-center justify-between gap-2.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="exportPlanToPDF()" class="px-4 py-2 rounded-xl btn-nature-forest text-xs font-heading font-extrabold flex items-center gap-1.5 shadow-md">
+                                    <span>📄</span>
+                                    <span>PDF сақтау</span>
+                                </button>
+                                <button type="button" onclick="downloadPlanTxt()" class="px-3.5 py-2 rounded-xl planner-input text-xs font-heading font-bold hover:border-gold-500 transition-all flex items-center gap-1.5">
+                                    <span>📝</span>
+                                    <span>.TXT жүктеу</span>
+                                </button>
+                                <button type="button" onclick="copyPlanText()" class="px-3.5 py-2 rounded-xl planner-input text-xs font-heading font-bold hover:border-gold-500 transition-all flex items-center gap-1.5">
+                                    <span>📋</span>
+                                    <span>Көшіру</span>
+                                </button>
+                            </div>
+                            <a id="out-2gis-link" href="https://2gis.kz/almaty/search/42.9383%2C78.3256" target="_blank" rel="noopener noreferrer"
+                               class="px-4 py-2 rounded-xl btn-nature-gold text-xs font-heading font-extrabold flex items-center gap-1.5">
+                                <span>🧭</span>
+                                <span>2GIS бағыт ашу</span>
+                            </a>
+                        </div>
+
+                        <!-- Қойындылар -->
+                        <div class="px-6 border-b border-forest-800/15 dark:border-gold-500/20 flex gap-6 overflow-x-auto">
+                            <button type="button" onclick="switchOutputTab('schedule')" id="tab-schedule" class="py-3.5 text-xs sm:text-sm font-heading font-extrabold text-gold-600 dark:text-gold-400 border-b-2 border-gold-500 whitespace-nowrap">Күндер бойынша маршрут</button>
+                            <button type="button" onclick="switchOutputTab('budget-calc')" id="tab-budget-calc" class="py-3.5 text-xs sm:text-sm font-heading font-bold opacity-75 hover:opacity-100 border-b-2 border-transparent whitespace-nowrap">Бюджет калькуляторы</button>
+                            <button type="button" onclick="switchOutputTab('gis-food')" id="tab-gis-food" class="py-3.5 text-xs sm:text-sm font-heading font-bold opacity-75 hover:opacity-100 border-b-2 border-transparent whitespace-nowrap">Кеңестер & Навигация</button>
+                            <button type="button" onclick="switchOutputTab('gear')" id="tab-gear" class="py-3.5 text-xs sm:text-sm font-heading font-bold opacity-75 hover:opacity-100 border-b-2 border-transparent whitespace-nowrap">Сапар жабдықтары</button>
+                        </div>
+
+                        <div id="panel-schedule" class="p-6 sm:p-8 space-y-6"></div>
+                        <div id="panel-budget-calc" class="hidden p-6 sm:p-8 space-y-5"></div>
+                        <div id="panel-gis-food" class="hidden p-6 sm:p-8 space-y-5"></div>
+                        <div id="panel-gear" class="hidden p-6 sm:p-8"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4B. SAPAR AI КӨМЕКШІСІ — КІРІКТІРІЛГЕН ИНТЕРАКТИВТІ ИИ ПАНЕЛІ -->
+    <section id="ai-assistant-studio" class="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-4 reveal-on-scroll">
+            <div>
+                <span class="text-xs font-heading font-bold uppercase tracking-[0.22em] text-gold-600 dark:text-gold-400">
+                    Жасанды интеллект • Контекстік сарапшы • Қауіпсіз прокси (/api/sapar-ai)
+                </span>
+                <h2 class="font-display text-3xl sm:text-5xl font-bold mt-2">
+                    Sapar AI <span class="italic text-gold-600 dark:text-gold-400">Көмекшісі</span>
+                </h2>
+                <p class="mt-2 text-sm sm:text-base opacity-80 max-w-2xl">
+                    Таңдаған маршрутыңыз бен бюджетіңізді ескере отырып, Қазақстандағы орындар, демалыс аймақтары, ауа райы және маршрут бойынша нақты кеңес береді, әрі ұсынылған бағытты бір батырмамен жоспарлаушыға қолданады.
+                </p>
+            </div>
+            <button type="button" onclick="resetAssistantChat()" class="px-4 py-2.5 rounded-2xl nature-glass text-xs font-heading font-bold hover:border-gold-500 transition-all self-start lg:self-auto">
+                Диалогты жаңарту
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch reveal-on-scroll">
+            <!-- Сол жақ: Жылдам ИИ сценарийлері мен ағымдағы контекст -->
+            <div class="lg:col-span-4 planner-surface rounded-[2rem] p-6 sm:p-7 shadow-2xl flex flex-col justify-between gap-6">
+                <div class="space-y-5">
+                    <div>
+                        <div class="text-xs font-heading font-extrabold uppercase tracking-wider text-gold-600 dark:text-gold-400 mb-2">
+                            Ағымдағы маршрут контексі
+                        </div>
+                        <div id="ai-studio-context-box" class="p-4 rounded-2xl planner-subcard space-y-1.5 text-xs">
+                            <div class="font-heading font-extrabold text-sm" id="ai-ctx-route">Орал → Көлсай көлдері (3 күн)</div>
+                            <div class="opacity-80" id="ai-ctx-details">2 адам • Стандарт • Жеке автокөлік</div>
+                            <div class="font-heading font-bold text-gold-600 dark:text-gold-400" id="ai-ctx-budget">Шамамен шығын: есептелуде</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-xs font-heading font-extrabold uppercase tracking-wider text-gold-600 dark:text-gold-400 mb-2.5">
+                            Дайын ИИ сұрақтары
+                        </div>
+                        <div class="space-y-2">
+                            <button type="button" onclick="askStudioPrompt('Ағымдағы сапарыма қай жерде демалуға болатынын және қонақ үй/эко-ауыл кеңестерін айтшы')"
+                                    class="w-full text-left p-3 rounded-2xl planner-subcard hover:border-gold-500 transition-all text-xs font-heading font-bold flex items-center justify-between gap-2">
+                                <span>🏡 Қай жерде демалуға болады?</span>
+                                <span class="text-gold-500">→</span>
+                            </button>
+                            <button type="button" onclick="askStudioPrompt('180 000 теңге бюджетке 3 күндік ең тиімді бағыт құрып бер')"
+                                    class="w-full text-left p-3 rounded-2xl planner-subcard hover:border-gold-500 transition-all text-xs font-heading font-bold flex items-center justify-between gap-2">
+                                <span>💰 180 000 ₸ бюджетке 3 күндік бағыт</span>
+                                <span class="text-gold-500">→</span>
+                            </button>
+                            <button type="button" onclick="askStudioPrompt('Астана мен Бурабайдың табиғи және географиялық ерекшеліктерін салыстыр')"
+                                    class="w-full text-left p-3 rounded-2xl planner-subcard hover:border-gold-500 transition-all text-xs font-heading font-bold flex items-center justify-between gap-2">
+                                <span>🌾 Астана жазығы мен Бурабай ормандары</span>
+                                <span class="text-gold-500">→</span>
+                            </button>
+                            <button type="button" onclick="askStudioPrompt('Бозжыра мен Маңғыстауға бару үшін маусым, көлік және қауіпсіздік кеңестерін бер')"
+                                    class="w-full text-left p-3 rounded-2xl planner-subcard hover:border-gold-500 transition-all text-xs font-heading font-bold flex items-center justify-between gap-2">
+                                <span>🏜️ Бозжыраға бару кеңестері</span>
+                                <span class="text-gold-500">→</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-forest-800/10 dark:bg-gold-500/10 border border-gold-500/25 text-[11px] leading-relaxed opacity-85">
+                    ✦ <strong>Sapar AI интеллекті:</strong> Қосымша сервер қосылмаса да браузер ішіндегі қазақша сарапшы қозғалтқышы бірден жұмыс істейді, ал <code>/api/sapar-ai</code> баптаулы болса — нақты ИИ жауабын қауіпсіз қабылдайды.
+                </div>
+            </div>
+
+            <!-- Оң жақ: Интерактивті ИИ диалог терезесі -->
+            <div class="lg:col-span-8 planner-surface rounded-[2rem] shadow-2xl overflow-hidden flex flex-col h-[540px]">
+                <div class="bg-forest-900 px-6 py-4 text-white flex items-center justify-between border-b border-gold-500/30">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gold-500/20 border border-gold-500/50 flex items-center justify-center text-gold-400 font-bold">✦</div>
+                        <div>
+                            <h3 class="font-display text-xl font-bold leading-none">Sapar AI Саяхат Сарапшысы</h3>
+                            <div class="flex items-center gap-1.5 text-xs text-emerald-300 mt-1">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span>Белсенді • 100% Қазақ тілінде</span>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-white/10 text-gold-400 text-xs font-heading font-bold">
+                        Маршрут & Бюджет ИИ
+                    </span>
+                </div>
+
+                <div id="studio-chat-messages" class="flex-1 p-5 sm:p-6 overflow-y-auto space-y-4 bg-cream-100/50 dark:bg-forest-950/50"></div>
+
+                <form onsubmit="handleStudioChatSubmit(event)" class="p-4 border-t border-forest-800/15 dark:border-gold-500/25 flex gap-2.5">
+                    <input type="text" id="studio-chat-input"
+                           placeholder="Мысалы: Маған 4 күнге Қатонқарағайға бару үшін қандай киім мен бюджет керек?"
+                           class="flex-1 px-4 py-3 rounded-2xl planner-input text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" required>
+                    <button type="submit" id="studio-chat-send-btn" class="px-6 py-3 rounded-2xl btn-nature-gold font-heading font-extrabold text-sm shrink-0">
+                        Сұрау
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. ИНТЕРАКТИВТІ МАРШРУТ КАРТАСЫ ЖӘНЕ ҚАДАМДЫҚ НАВИГАТОР -->
+    <section id="route-map-section" class="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4 reveal-on-scroll">
+            <div>
+                <span class="text-xs font-heading font-bold uppercase tracking-[0.22em] text-gold-600 dark:text-gold-400">
+                    Leaflet GPS • Реттік нүктелер • 2GIS интеграциясы
+                </span>
+                <h2 class="font-display text-3xl sm:text-5xl font-bold mt-2">
+                    Маршрут картасы және <span class="italic text-gold-600 dark:text-gold-400">2GIS</span> бағыттары
+                </h2>
+                <p class="mt-2 text-sm sm:text-base opacity-80 max-w-2xl">
+                    Құрастырылған маршруттағы барлық орындар реттік нөмірмен (1, 2, 3...) картаға түсірілген. Белгіні басып, сипаттамасын оқыңыз немесе 2GIS арқылы бағыт ашыңыз.
+                </p>
+            </div>
+            <div class="flex gap-2">
+                <button type="button" onclick="setMapMode('route')" id="map-mode-route-btn" class="px-4 py-2.5 rounded-2xl btn-nature-gold text-xs font-heading font-extrabold">
+                    Маршрут нүктелері
+                </button>
+                <button type="button" onclick="setMapMode('all')" id="map-mode-all-btn" class="px-4 py-2.5 rounded-2xl nature-glass text-xs font-heading font-bold">
+                    Барлық 11 өңір
+                </button>
+            </div>
+        </div>
+
+        <div class="planner-surface rounded-[2rem] overflow-hidden shadow-2xl reveal-on-scroll">
+            <div class="bg-forest-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-gold-500/30">
+                <div>
+                    <span class="text-[11px] font-heading font-extrabold uppercase tracking-wider text-gold-400">Sapar AI & 2GIS Қадамдық Маршрут Навигаторы</span>
+                    <h3 id="route-map-heading" class="font-display text-xl sm:text-2xl font-bold text-white mt-0.5">
+                        Көлсай көлдері — маршрут нүктелері
+                    </h3>
+                </div>
+                <span id="route-stops-count-badge" class="px-3.5 py-1.5 rounded-xl bg-gold-500/20 border border-gold-500/40 text-gold-400 text-xs font-heading font-extrabold">
+                    6 реттік нүкте
+                </span>
+            </div>
+
+            <!-- Карта контейнері + Векторлық SVG резервтік схема -->
+            <div class="relative">
+                <div id="active-route-map" class="w-full h-[380px] sm:h-[450px] z-10 bg-forest-950"></div>
+
+                <div id="fallback-vector-navigator" class="hidden w-full h-[380px] sm:h-[450px] bg-gradient-to-br from-forest-950 via-forest-900 to-graphite-900 p-6 flex flex-col justify-between relative overflow-hidden">
+                    <div class="flex items-center justify-between z-10">
+                        <span class="px-3 py-1 rounded-full bg-gold-500/20 border border-gold-500/40 text-gold-400 text-xs font-heading font-bold">
+                            🛰️ Векторлық GPS Маршрут Схемасы
+                        </span>
+                        <span id="fallback-map-coords" class="text-xs font-mono text-sand-200/80"></span>
+                    </div>
+                    <svg id="fallback-route-svg" viewBox="0 0 800 260" class="w-full h-56 my-auto z-10"></svg>
+                    <div class="text-xs text-sand-200/75 text-center z-10">
+                        Нүктені басып таңдаңыз немесе төмендегі батырма арқылы 2GIS навигаторын ашыңыз
+                    </div>
+                </div>
+
+                <div id="route-leg-overlay" class="absolute bottom-4 left-4 right-4 sm:right-auto z-20 pointer-events-none">
+                    <div class="inline-flex flex-wrap items-center gap-2.5 px-4 py-2 rounded-2xl bg-forest-950/90 backdrop-blur-md border border-gold-500/45 text-white text-xs font-heading font-bold shadow-xl">
+                        <span class="text-gold-400">🧭 Қадамдық бағыт:</span>
+                        <span id="route-leg-distance-text">Бастапқы нүкте • 0 км</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Таңдалған нүкте карточкасы -->
+            <div id="selected-route-stop-card" class="p-5 sm:p-6 border-t border-forest-800/15 dark:border-gold-500/20 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-start gap-4">
+                    <img id="stop-detail-photo" src="https://images.unsplash.com/photo-1580834341580-8c17a3a630ca?auto=format&fit=crop&w=400&q=80" alt="Орын" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover shrink-0 border border-gold-500/40">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="stop-detail-seq" class="px-2.5 py-0.5 rounded-lg bg-forest-800 text-gold-400 font-heading font-extrabold text-xs">#1-орын</span>
+                            <span id="stop-detail-day-time" class="text-xs font-heading font-bold text-gold-600 dark:text-gold-400">1-күн • 09:30</span>
+                            <span id="stop-detail-gps" class="text-[11px] font-mono opacity-75">42.9383° С, 78.3256° Ш</span>
+                        </div>
+                        <h4 id="stop-detail-name" class="font-heading font-extrabold text-base sm:text-lg">Төменгі Көлсай көлі</h4>
+                        <p id="stop-detail-desc" class="text-xs sm:text-sm opacity-85 leading-relaxed">Шыршалы беткейлермен қоршалған бірінші тау көлінің жағалауы.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <a id="stop-detail-2gis-link" href="https://2gis.kz/almaty/search/42.9383%2C78.3256" target="_blank" rel="noopener noreferrer"
+                       class="px-5 py-3 rounded-2xl btn-nature-gold text-xs font-heading font-extrabold flex items-center justify-center gap-1.5 shadow-lg">
+                        <span>🧭</span>
+                        <span>2GIS арқылы бағыт ашу</span>
+                    </a>
+                    <a id="stop-detail-google-link" href="https://maps.google.com/?q=42.9383,78.3256" target="_blank" rel="noopener noreferrer"
+                       class="px-4 py-3 rounded-2xl planner-subcard hover:border-gold-500 text-xs font-heading font-bold flex items-center justify-center gap-1.5">
+                        <span>🗺️</span>
+                        <span>Google Maps</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Маршруттағы орындардың реттік тізімі -->
+            <div class="px-5 sm:px-6 pb-6">
+                <div class="flex items-center justify-between mb-2.5">
+                    <div class="text-xs font-heading font-extrabold uppercase tracking-wider opacity-75">
+                        Маршруттағы орындардың реті:
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="stepRouteStop(-1)" class="px-2.5 py-1 rounded-lg planner-subcard text-xs font-heading font-bold hover:border-gold-500">← Алдыңғы</button>
+                        <button type="button" onclick="stepRouteStop(1)" class="px-2.5 py-1 rounded-lg planner-subcard text-xs font-heading font-bold hover:border-gold-500">Келесі →</button>
+                    </div>
+                </div>
+                <div id="route-sequence-chips" class="flex flex-wrap gap-2"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. САПАР ТАРИХЫ БӨЛІМІ -->
+    <section id="trip-history-section" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4 reveal-on-scroll">
+            <div>
+                <span class="text-xs font-heading font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">Жеке мұрағат</span>
+                <h2 class="font-display text-3xl sm:text-5xl font-bold mt-2">Сапар тарихы</h2>
+                <p class="text-sm opacity-75 mt-2">Құрастырылған маршруттарыңыз сақталады. Кез келген уақытта ашып, PDF жүктей аласыз.</p>
+            </div>
+            <button type="button" onclick="clearTripHistory()" class="px-4 py-2.5 rounded-2xl nature-glass text-xs font-heading font-bold hover:border-rose-400 transition-all self-start sm:self-auto">
+                Тарихты тазалау
+            </button>
+        </div>
+
+        <div id="trip-history-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 reveal-on-scroll"></div>
+    </section>
+
+    <!-- 7. АУА РАЙЫ ЖӘНЕ ТУРИСТІК КЕҢЕСТЕР -->
+    <section id="tips-weather" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12 reveal-on-scroll">
+            <span class="text-xs font-heading font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">Маусымдық болжам & Эко-мәдениет</span>
+            <h2 class="font-display text-3xl sm:text-5xl font-bold mt-2">Ауа райы және туристік кеңестер</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12 reveal-on-scroll">
+            <div class="nature-glass rounded-3xl p-5 border border-gold-500/25">
+                <div class="text-xs font-heading font-bold text-gold-600 dark:text-gold-400">Алматы & Көлсай</div>
+                <div class="text-2xl font-display font-bold mt-1">🌤️ +14°C ... +21°C</div>
+                <p class="text-xs opacity-80 mt-2 leading-relaxed">Таулы аймақтарда таңғы және кешкі ауа салқын. Жылы желбегей мен треккинг аяқ киімін алыңыз.</p>
+            </div>
+            <div class="nature-glass rounded-3xl p-5 border border-gold-500/25">
+                <div class="text-xs font-heading font-bold text-gold-600 dark:text-gold-400">Астана & Бурабай</div>
+                <div class="text-2xl font-display font-bold mt-1">💨 +12°C ... +19°C</div>
+                <p class="text-xs opacity-80 mt-2 leading-relaxed">Сарыарқаның кең жазығы мен қарағайлы ормандары. Самал жел соғуы мүмкін, жеңіл күртеше қажет.</p>
+            </div>
+            <div class="nature-glass rounded-3xl p-5 border border-gold-500/25">
+                <div class="text-xs font-heading font-bold text-gold-600 dark:text-gold-400">Түркістан & Шарын</div>
+                <div class="text-2xl font-display font-bold mt-1">☀️ +23°C ... +30°C</div>
+                <p class="text-xs opacity-80 mt-2 leading-relaxed">Көктем мен күз айлары ең қолайлы. Бас киім, күннен қорғайтын крем және кемінде 2 л су алыңыз.</p>
+            </div>
+            <div class="nature-glass rounded-3xl p-5 border border-gold-500/25">
+                <div class="text-xs font-heading font-bold text-gold-600 dark:text-gold-400">Маңғыстау & Қатонқарағай</div>
+                <div class="text-2xl font-display font-bold mt-1">🧭 +12°C ... +22°C</div>
+                <p class="text-xs opacity-80 mt-2 leading-relaxed">Шалғай бағыттарға 2GIS картасын офлайн жүктеп, шекаралық аймақтар үшін жеке куәлік алыңыз.</p>
+            </div>
+        </div>
+
+        <div class="max-w-4xl mx-auto space-y-4 reveal-on-scroll">
+            <details class="group nature-glass rounded-3xl p-6 cursor-pointer" open>
+                <summary class="flex items-center justify-between font-heading font-bold text-base sm:text-lg list-none">
+                    <span>1. 2GIS және Google Maps карталарын шалғай аймақтарда қалай пайдаланамыз?</span>
+                    <span class="text-gold-500 text-xl group-open:rotate-45 transition-transform">+</span>
+                </summary>
+                <p class="mt-3 text-sm opacity-80 leading-relaxed">
+                    Әрбір туристік карточкада және маршрут нүктесінде <strong>«2GIS»</strong> тікелей сілтемесі бар. Сапарға шығар алдында Маңғыстау (Бозжыра), Қатонқарағай немесе Көлсай өңірлерінің картасын 2GIS қосымшасында <strong>офлайн режимге</strong> жүктеп алыңыз.
+                </p>
+            </details>
+
+            <details class="group nature-glass rounded-3xl p-6 cursor-pointer">
+                <summary class="flex items-center justify-between font-heading font-bold text-base sm:text-lg list-none">
+                    <span>2. Ұлттық парктердегі қауіпсіздік және шекаралық аймақ ережелері</span>
+                    <span class="text-gold-500 text-xl group-open:rotate-45 transition-transform">+</span>
+                </summary>
+                <p class="mt-3 text-sm opacity-80 leading-relaxed">
+                    Қатонқарағай мен Көлсай сияқты шекара маңындағы ұлттық парктерге барғанда <strong>жеке куәлік немесе төлқұжаттың түпнұсқасы</strong> міндетті түрде өзіңізбен болуы тиіс. Табиғат аясында қоқыс қалдырмай, белгіленген соқпақтармен жүріңіз.
+                </p>
+            </details>
+        </div>
+    </section>
+
+    <!-- 8. САЙТ ТУРАЛЫ ЖӘНЕ БАЙЛАНЫС БӨЛІМІ -->
+    <section id="about-contact" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch reveal-on-scroll">
+            <div class="lg:col-span-6 nature-glass rounded-[2rem] p-8 sm:p-10 flex flex-col justify-between border border-gold-500/30">
+                <div>
+                    <span class="text-xs font-heading font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">Сайт туралы</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2 leading-tight">
+                        Sapar AI — Қазақстан туризмінің жаңа цифрлық экожүйесі
+                    </h2>
+                    <p class="mt-4 text-sm sm:text-base opacity-85 leading-relaxed">
+                        Біздің мақсатымыз — отандық және шетелдік саяхатшыларға Қазақстанның табиғи байлығы мен мәдени мұрасын қазақ тілінде, заманауи цифрлық құралдар арқылы таныстыру.
+                    </p>
+                    <div class="grid grid-cols-3 gap-4 mt-8 pt-6 border-t border-forest-800/10 dark:border-gold-500/20">
+                        <div>
+                            <div class="font-display text-2xl sm:text-3xl font-bold text-gold-600 dark:text-gold-400">11</div>
+                            <div class="text-xs opacity-75 mt-1">Бірегей өңір мен мекен</div>
+                        </div>
+                        <div>
+                            <div class="font-display text-2xl sm:text-3xl font-bold text-gold-600 dark:text-gold-400">100%</div>
+                            <div class="text-xs opacity-75 mt-1">Қазақ тіліндегі контент</div>
+                        </div>
+                        <div>
+                            <div class="font-display text-2xl sm:text-3xl font-bold text-gold-600 dark:text-gold-400">24/7</div>
+                            <div class="text-xs opacity-75 mt-1">AI саяхат көмекшісі</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 p-4 rounded-2xl bg-forest-800/10 dark:bg-white/5 text-xs leading-relaxed opacity-85">
+                    🔒 <strong>Қауіпсіздік стандарты:</strong> AI сұраныстары серверлік прокси арқылы өңделеді; клиенттік кодта ешқандай құпия API кілті сақталмайды.
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 nature-glass rounded-[2rem] p-8 sm:p-10 border border-gold-500/30">
+                <span class="text-xs font-heading font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">Байланыс</span>
+                <h3 class="font-display text-3xl font-bold mt-2">Бізбен байланысыңыз</h3>
+                <p class="text-sm opacity-80 mt-2 mb-6">Ұсыныстарыңыз, серіктестік сұрақтарыңыз немесе жеке тур тапсырыстарыңыз болса, хабарлама қалдырыңыз.</p>
+
+                <form onsubmit="handleContactSubmit(event)" class="space-y-4">
+                    <div>
+                        <label for="contact-name" class="block text-xs font-heading font-bold mb-1.5">Есіміңіз</label>
+                        <input type="text" id="contact-name" placeholder="Мысалы: Әлихан Нұрланұлы" required
+                               class="w-full px-4 py-3 rounded-2xl planner-input text-sm focus:outline-none focus:ring-2 focus:ring-gold-500">
+                    </div>
+                    <div>
+                        <label for="contact-email" class="block text-xs font-heading font-bold mb-1.5">Электрондық пошта немесе телефон</label>
+                        <input type="text" id="contact-email" placeholder="alikhan@mail.kz немесе +7 (777) 000-00-00" required
+                               class="w-full px-4 py-3 rounded-2xl planner-input text-sm focus:outline-none focus:ring-2 focus:ring-gold-500">
+                    </div>
+                    <div>
+                        <label for="contact-msg" class="block text-xs font-heading font-bold mb-1.5">Хабарлама мәтіні</label>
+                        <textarea id="contact-msg" rows="3" placeholder="Қай бағыт бойынша кеңес немесе серіктестік қажет?" required
+                                  class="w-full px-4 py-3 rounded-2xl planner-input text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 px-6 rounded-2xl btn-nature-gold font-heading font-extrabold text-sm shadow-lg">
+                        Хабарлама жіберу
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. ТӨМЕНГІ ДЕРЕКТЕМЕ (FOOTER) -->
+    <footer class="bg-forest-950 text-cream-200 pt-16 pb-10 border-t border-gold-500/25">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12 border-b border-white/10">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-forest-800 border border-gold-500/40 flex items-center justify-center text-gold-400 font-bold">✦</div>
+                        <span class="font-display text-2xl font-bold text-white">Sapar <span class="italic text-gold-400">AI</span></span>
+                    </div>
+                    <p class="text-sm text-sand-400 leading-relaxed">
+                        Қазақстанның табиғи сұлулығын жасанды интеллект, Leaflet картасы және 2GIS навигациясымен біріктіретін премиум эко-саяхат платформасы.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-heading font-bold text-white text-sm uppercase tracking-wider mb-4">Бөлімдер</h4>
+                    <ul class="space-y-2.5 text-sm text-sand-300">
+                        <li><a href="#destinations" class="hover:text-gold-400 transition-colors">Туристік орындар каталогы (11)</a></li>
+                        <li><a href="#ai-planner" class="hover:text-gold-400 transition-colors">AI Маршрут & Бюджет калькуляторы</a></li>
+                        <li><a href="#route-map-section" class="hover:text-gold-400 transition-colors">Интерактивті маршрут картасы</a></li>
+                        <li><a href="#trip-history-section" class="hover:text-gold-400 transition-colors">Сапар тарихы & PDF экспорт</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-heading font-bold text-white text-sm uppercase tracking-wider mb-4">Байланыс және 2GIS</h4>
+                    <div class="space-y-3 text-sm text-sand-300">
+                        <p>📍 Қазақстан Республикасы, Орал • Алматы • Астана</p>
+                        <p class="text-gold-400">✉️ salem@sapar-ai.kz</p>
+                        <a href="https://2gis.kz/uralsk" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-gold-500/20 text-gold-400 border border-gold-500/30 text-xs font-heading font-bold transition-all">
+                            <span>🧭</span>
+                            <span>2GIS картасын ашу</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row justify-between items-center text-xs text-sand-400 gap-4">
+                <p>© 2026 Sapar AI. Барлық құқықтар қорғалған.</p>
+                <p>100% Қазақ тілінде • Luxury Nature Travel & 2GIS</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- PDF ЭКСПОРТҚА АРНАЛҒАН ЖАСЫРЫН БЕТ -->
+    <div id="pdf-export-wrapper" class="hidden fixed inset-0 z-50 bg-white overflow-auto p-8">
+        <div id="pdf-print-sheet" style="max-width: 780px; margin: 0 auto; font-family: 'Inter', sans-serif; color: #10241D;"></div>
+    </div>
+
+    <!-- ТАҢДАУЛЫ ОРЫНДАР ЖЫЛЖЫМАЛЫ ПАНЕЛІ -->
+    <div id="favorites-drawer" class="hidden fixed inset-0 z-50 flex justify-end bg-forest-950/75 backdrop-blur-sm">
+        <div class="nature-glass w-full max-w-md h-full p-6 sm:p-8 flex flex-col justify-between shadow-2xl border-l border-gold-500/40 overflow-y-auto">
+            <div>
+                <div class="flex items-center justify-between pb-4 border-b border-gold-500/25">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-rose-500 text-xl">♥</span>
+                        <h3 class="font-display text-2xl font-bold">Таңдаулы орындар</h3>
+                    </div>
+                    <button type="button" onclick="closeFavoritesDrawer()" class="p-2 rounded-xl hover:bg-black/10 dark:hover:bg-white/10" aria-label="Жабу">✕</button>
+                </div>
+                <p class="text-xs opacity-75 mt-2 mb-5">Сақталған бағыттарыңыз осы жерде жинақталады.</p>
+                <div id="favorites-drawer-list" class="space-y-3"></div>
+            </div>
+
+            <div class="pt-4 border-t border-gold-500/25 mt-6">
+                <button type="button" onclick="closeFavoritesDrawer()" class="w-full py-3 rounded-2xl btn-nature-gold font-heading font-extrabold text-sm">
+                    Каталогқа оралу
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ТОЛЫҒЫРАҚ МОДАЛЬДЫ ТЕРЕЗЕСІ -->
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-forest-950/80 backdrop-blur-md p-4 overflow-y-auto">
+        <div class="nature-glass w-full max-w-3xl rounded-[2rem] overflow-hidden shadow-2xl border border-gold-500/40 my-auto">
+            <div class="relative h-64 sm:h-80 bg-forest-950">
+                <img id="modal-photo" src="" alt="" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/40 to-transparent"></div>
+                <div class="absolute top-4 right-4 flex items-center gap-2">
+                    <button type="button" id="modal-fav-btn" class="w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-colors text-lg" title="Таңдаулыларға сақтау">♡</button>
+                    <button type="button" onclick="closeDetailModal()" class="w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-colors" aria-label="Жабу">✕</button>
+                </div>
+                <div class="absolute bottom-6 left-6 right-6 text-white">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="modal-region" class="px-3.5 py-1 rounded-full bg-gold-500 text-forest-950 text-xs font-heading font-extrabold uppercase tracking-wider"></span>
+                        <span id="modal-weather-badge" class="px-3 py-1 rounded-full bg-black/55 backdrop-blur-md text-cream-100 text-xs font-heading font-semibold"></span>
+                    </div>
+                    <h3 id="modal-title" class="font-display text-3xl sm:text-4xl font-bold mt-2"></h3>
+                    <div id="modal-coords" class="text-xs text-gold-400 font-mono mt-1"></div>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-5 max-h-[65vh] overflow-y-auto">
+                <p id="modal-full-story" class="text-sm sm:text-base opacity-90 leading-relaxed"></p>
+
+                <div class="p-4 rounded-2xl bg-forest-800/10 dark:bg-gold-500/10 border border-gold-500/25">
+                    <div class="text-xs font-heading font-extrabold text-gold-600 dark:text-gold-400 uppercase tracking-wider mb-1">💡 Бару туралы кеңестер</div>
+                    <p id="modal-advice" class="text-xs sm:text-sm opacity-90 leading-relaxed"></p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="p-3.5 rounded-2xl bg-forest-800/10 dark:bg-white/5 border border-forest-800/10 dark:border-gold-500/20">
+                        <div class="text-[11px] opacity-65 font-heading uppercase">Үздік мезгіл</div>
+                        <div id="modal-season" class="text-xs sm:text-sm font-heading font-bold mt-0.5"></div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-forest-800/10 dark:bg-white/5 border border-forest-800/10 dark:border-gold-500/20">
+                        <div class="text-[11px] opacity-65 font-heading uppercase">Орташа шығын</div>
+                        <div id="modal-cost" class="text-sm font-heading font-bold text-gold-600 dark:text-gold-400 mt-0.5"></div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-forest-800/10 dark:bg-white/5 border border-forest-800/10 dark:border-gold-500/20">
+                        <div class="text-[11px] opacity-65 font-heading uppercase">Картадағы мекенжай</div>
+                        <div id="modal-gis-addr" class="text-xs font-semibold truncate mt-0.5"></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+                    <button type="button" id="modal-plan-btn" class="flex-1 py-3.5 px-4 rounded-2xl btn-nature-gold font-heading font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                        <span>✦</span>
+                        <span>AI Маршрут құру</span>
+                    </button>
+                    <a id="modal-2gis-btn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-3.5 px-4 rounded-2xl btn-nature-forest font-heading font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                        <span>🧭</span>
+                        <span>2GIS картасы</span>
+                    </a>
+                    <a id="modal-google-btn" href="#" target="_blank" rel="noopener noreferrer" class="py-3.5 px-4 rounded-2xl nature-glass border border-gold-500/35 font-heading font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                        <span>🗺️</span>
+                        <span>Google Maps</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ҚАЛҚЫМАЛЫ 24/7 SAPAR AI КӨМЕКШІСІ БАТЫРМАСЫ -->
+    <button type="button" onclick="toggleChatModal()" class="fixed bottom-6 right-6 z-40 px-5 py-3.5 rounded-2xl btn-nature-forest shadow-2xl border border-gold-500/50 flex items-center gap-2.5 hover:scale-105 transition-transform" aria-label="Sapar AI Көмекшісін ашу">
+        <span class="text-gold-400 text-lg">✦</span>
+        <span class="text-xs sm:text-sm font-heading font-bold">Sapar AI Көмекші</span>
+    </button>
+
+    <!-- 24/7 SAPAR AI КӨМЕКШІСІ ЧАТ МОДАЛЫ -->
+    <div id="chat-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-forest-950/75 backdrop-blur-sm p-0 sm:p-4">
+        <div class="nature-glass w-full sm:max-w-lg sm:rounded-[2rem] rounded-t-[2rem] shadow-2xl overflow-hidden flex flex-col h-[85vh] sm:h-[600px] border border-gold-500/40">
+            <div class="bg-forest-900 p-5 text-white flex items-center justify-between border-b border-gold-500/25">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gold-500/20 border border-gold-500/50 flex items-center justify-center text-gold-400 font-bold">✦</div>
+                    <div>
+                        <h3 class="font-display text-xl font-bold">Sapar AI Көмекшісі</h3>
+                        <div class="flex items-center gap-1.5 text-xs text-emerald-300">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            <span>Қауіпсіз AI жүйесі • Қазақ тілінде кеңесші</span>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleChatModal()" class="p-2 rounded-xl hover:bg-white/10 transition-colors" aria-label="Жабу">✕</button>
+            </div>
+
+            <div id="chat-messages" class="flex-1 p-5 overflow-y-auto space-y-3.5 bg-cream-100/60 dark:bg-forest-950/60">
+                <div class="flex items-start gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-forest-800 text-gold-400 flex items-center justify-center text-xs font-bold shrink-0">✦</div>
+                    <div class="p-4 rounded-2xl rounded-tl-none bg-white/95 dark:bg-graphite-800/95 border border-gold-500/25 text-sm leading-relaxed shadow-sm">
+                        Сәлеметсіз бе! Мен — <strong>Sapar AI</strong> саяхат көмекшісімін. Қазақстанның 11 өңірі, маршрут жоспарлау, бюджетке сай бағыт таңдау немесе ауа райы бойынша кез келген сұрағыңызға қазақ тілінде жауап беремін!
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-4 py-2.5 bg-cream-200/70 dark:bg-graphite-900/90 flex gap-2 overflow-x-auto border-t border-gold-500/20">
+                <button type="button" onclick="sendQuickChat('150 000 теңге бюджетке қайда баруға болады?')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-graphite-800 border border-gold-500/25 text-xs font-heading font-semibold whitespace-nowrap hover:border-gold-500">150 000 ₸ бюджетке бағыт</button>
+                <button type="button" onclick="sendQuickChat('Астанада не көруге болады?')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-graphite-800 border border-gold-500/25 text-xs font-heading font-semibold whitespace-nowrap hover:border-gold-500">Астанада не көруге болады?</button>
+                <button type="button" onclick="sendQuickChat('Көлсай мен Қайыңдыға 3 күндік жоспар')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-graphite-800 border border-gold-500/25 text-xs font-heading font-semibold whitespace-nowrap hover:border-gold-500">Көлсай мен Қайыңды</button>
+            </div>
+
+            <form onsubmit="handleChatSubmit(event)" class="p-4 bg-white/95 dark:bg-graphite-900 border-t border-gold-500/25 flex gap-2">
+                <input type="text" id="chat-input" placeholder="Сұрағыңызды қазақша жазыңыз..."
+                       class="flex-1 px-4 py-3 rounded-2xl planner-input text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" required>
+                <button type="submit" id="chat-send-btn" class="px-5 py-3 rounded-2xl btn-nature-gold font-heading font-extrabold text-sm">Жіберу</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. БАСТЫ ЭКРАННЫҢ 7 ТАБИҒАТ ФОНЫ
+        // =========================================================================
+        const heroBackdrops = [
+            { label: "Алатаудың қарлы шыңдары", url: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2000&q=85" },
+            { label: "Көлсай көлдері", url: "https://images.unsplash.com/photo-1580834341580-8c17a3a630ca?auto=format&fit=crop&w=2000&q=85" },
+            { label: "Қайыңды көлі", url: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=2000&q=85" },
+            { label: "Шарын шатқалы", url: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=2000&q=85" },
+            { label: "Бозжыра шатқалы", url: "https://images.unsplash.com/photo-1542401886-65d6c61db217?auto=format&fit=crop&w=2000&q=85" },
+            { label: "Бурабайдың қарағайлы ормандары", url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=2000&q=85" },
+            { label: "Алтайдың таулары мен өзендері", url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=85" }
+        ];
+
+        // =========================================================================
+        // 2. ҚАЗАҚСТАННЫҢ 11 ТУРИСТІК ОРНЫ МЕН ӨҢІРІ (ШЫНАЙЫ ГЕОГРАФИЯ)
+        // =========================================================================
+        const natureDestinations = [
+            {
+                id: "almaty-alatau",
+                name: "Алматы және Алматы облысы",
+                filterGroup: "Оңтүстік және Алматы",
+                region: "Алматы облысы • Іле Алатауы",
+                subtitle: "Медеу, Шымбұлақ және Түрген шатқалы",
+                spanClass: "md:col-span-7 md:row-span-2 min-h-[440px] md:min-h-[560px]",
+                featured: true,
+                image: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1400&q=85",
+                shortDesc: "Алатаудың қарлы шыңдары етегіндегі әсем мегаполис, биік таулы Медеу мұз айдыны, Шымбұлақ курорты мен Түрген шатқалы.",
+                fullStory: "Алматы және Алматы облысы — Іле Алатауының баурайындағы табиғаты бай өңір. Мұнда бір сапарда заманауи қала ортасын, Медеу мұз айдынын, Шымбұлақ тау курортын, Түрген шатқалын және Есік көлін аралауға болады.",
+                travelAdvice: "Тауға таңғы 08:00–09:00 аралығында шыққан жөн: таңертең күн ашық болады, ал түстен кейін тауда салқын жел тұруы мүмкін.",
+                weatherSummary: "🌤️ +14°C • Таулы аймақ, таңғы ауа салқын",
+                bestSeason: "Жыл бойы (Мамыр – Қазан ерекше)",
+                dailyCost: 42000,
+                coords: "43.1578° С, 77.0586° Ш",
+                latLng: [43.1578, 77.0586],
+                gisAddress: "Іле Алатауы ұлттық паркі, Медеу – Шымбұлақ, Алматы",
+                gisUrl: "https://2gis.kz/almaty/search/43.1578%2C77.0586",
+                googleMapsUrl: "https://maps.google.com/?q=43.1578,77.0586",
+                gear: ["Жылы желбегей күртеше", "Треккинг аяқ киімі", "Күннен қорғайтын көзілдірік", "Термос", "Жеке куәлік"],
+                uniqueStops: [
+                    { place: "Медеу биік таулы мұз айдыны", time: "09:00 • ~2 сағ", desc: "Теңіз деңгейінен 1691 м биіктіктегі әйгілі спорт кешені мен тау шатқалының бастауы.", coords: [43.1578, 77.0586] },
+                    { place: "Шымбұлақ тау курорты", time: "11:30 • ~2.5 сағ", desc: "Аспалы арқанжолмен биік беткейлерге көтеріліп, Іле Алатауының шыңдарын тамашалау.", coords: [43.1286, 77.0811] },
+                    { place: "Көк-Төбе шолу алаңы", time: "16:30 • ~2 сағ", desc: "Алматы қаласы мен тау сілемдеріне кешкі панорамалық көрініс ашылатын демалыс төбесі.", coords: [43.2347, 76.9756] },
+                    { place: "Үлкен Алматы шатқалы мен ҮАК маңы", time: "09:30 • ~3 сағ", desc: "Биік таулы шатқалдың таза ауасы, қарағайлы беткейлері және табиғи су қоймасы аймағы.", coords: [43.0506, 76.9850] },
+                    { place: "Түрген шатқалы мен Аюлы сарқырамасы", time: "10:00 • ~3.5 сағ", desc: "Шыршалы орман мен жартасты шатқал бойымен өтетін табиғи соқпақ және сарқырама.", coords: [43.2683, 77.7022] },
+                    { place: "Есік көлі және сақ қорғандары", time: "11:00 • ~2.5 сағ", desc: "Тау бөктеріндегі көгілдір көл жағалауы мен тарихи сақ мәдениеті ескерткіштері.", coords: [43.2550, 77.4750] },
+                    { place: "Алма-Арасан шатқалы", time: "14:30 • ~2 сағ", desc: "Қылқан жапырақты орманмен көмкерілген тау шатқалы және табиғи минералды бұлақтар.", coords: [43.1589, 76.8936] }
+                ]
+            },
+            {
+                id: "astana",
+                name: "Астана",
+                filterGroup: "Солтүстік және Орталық",
+                region: "Астана қаласы • Есіл жазығы",
+                subtitle: "Бәйтерек, Есіл жағалауы және Сарыарқа жазығы",
+                spanClass: "md:col-span-5 min-h-[340px]",
+                featured: false,
+                image: "https://images.unsplash.com/photo-1565008576549-57569a49371d?auto=format&fit=crop&w=1200&q=85",
+                shortDesc: "Есіл өзенінің жазық жағалауындағы заманауи сәулет, Бәйтерек, Хан Шатыр және далалық табиғи алқаптар (таусыз жазық өңір).",
+                fullStory: "Астана — Сарыарқаның кең жазығындағы Есіл өзенінің бойында орналасқан заманауи елорда. Мұнда биік таулар жоқ, есесіне кең дала көкжиегі, Есіл жағалауы, «Бәйтерек» монументі, «Хан Шатыр», Нұр Әлем және Қорғалжын су-далалық алқаптары бар.",
+                travelAdvice: "Астанада дала желі соғуы мүмкін, сондықтан желден қорғайтын күртеше алыңыз. Қала ішіндегі нысандарға 2GIS арқылы бағыт құрып жүріңіз.",
+                weatherSummary: "💨 +12°C • Есіл жазығы, ашық әрі самалды",
+                bestSeason: "Мамыр – Қыркүйек",
+                dailyCost: 45000,
+                coords: "51.1283° С, 71.4305° Ш",
+                latLng: [51.1283, 71.4305],
+                gisAddress: "Бәйтерек монументі, Нұржол желекжолы 14, Астана",
+                gisUrl: "https://2gis.kz/astana/search/51.1283%2C71.4305",
+                googleMapsUrl: "https://maps.google.com/?q=51.1283,71.4305",
+                gear: ["Желден қорғайтын күртеше", "Ыңғайлы серуен аяқ киімі", "Күннен қорғайтын көзілдірік", "Фотоаппарат"],
+                uniqueStops: [
+                    { place: "Бәйтерек монументі", time: "09:30 • ~1.5 сағ", desc: "Елорданың сол жағалауындағы сәулеттік символы және қала желекжолына қарайтын шолу алаңы.", coords: [51.1283, 71.4305] },
+                    { place: "Нұржол желекжолы және Хан Шатыр", time: "11:30 • ~2.5 сағ", desc: "Жаяу серуенге арналған кең бульвар, субұрқақтар және шатырлы сәулет кешені.", coords: [51.1325, 71.4036] },
+                    { place: "Есіл өзенінің жағалауы және Орталық саябақ", time: "16:00 • ~2 сағ", desc: "Есіл өзенінің жағалауындағы тыныш серуен соқпақтары, көпірлер және жасыл аймақ.", coords: [51.1636, 71.4481] },
+                    { place: "Қазақстан Республикасының Ұлттық музейі", time: "10:00 • ~2.5 сағ", desc: "Қазақстан тарихы, этнографиясы және Алтын адам жәдігерлері қойылған ірі музей кешені.", coords: [51.1194, 71.4694] },
+                    { place: "Нұр Әлем — Болашақ мұражайы", time: "14:00 • ~2 сағ", desc: "Жаңартылатын энергия мен ғылыми инсталляцияларға арналған сфералық кешен.", coords: [51.0908, 71.4183] },
+                    { place: "Астана Ботаникалық бағы", time: "10:30 • ~2 сағ", desc: "Жазық дала климатына бейімделген өсімдік топтамалары, аллеялар және су айдындары.", coords: [51.1058, 71.4375] },
+                    { place: "Қорғалжын қорығының дала және су алқаптары", time: "09:00 • ~4 сағ", desc: "Сарыарқаның қорғалған даласы мен Теңіз–Қорғалжын көлдер жүйесі.", coords: [50.5667, 69.2167] }
+                ]
+            },
+            {
+                id: "turkistan",
+                name: "Түркістан",
+                filterGroup: "Оңтүстік және Алматы",
+                region: "Түркістан облысы • Оңтүстік жазығы",
+                subtitle: "Қожа Ахмет Ясауи кесенесі мен Керуен-Сарай",
+                spanClass: "md:col-span-5 min-h-[340px]",
+                featured: false,
+                image: "https://images.unsplash.com/photo-1590073242678-70ee3fc28e8e?auto=format&fit=crop&w=1200&q=85",
+                shortDesc: "Оңтүстік Қазақстандағы тарихи орталық: Қожа Ахмет Ясауи кесенесі, көне қалашықтар мен Керуен-Сарай.",
+                fullStory: "Түркістан — оңтүстік жазықта орналасқан тарихи-мәдени орталық. Мұнда Қожа Ахмет Ясауи кесенесі, Әзірет Сұлтан қорық-мұражайы, көне Отырар қалашығы және заманауи Керуен-Сарай кешені орналасқан.",
+                travelAdvice: "Кесене мен музейлерді таңертең ерте аралап, кешкісін салқында Керуен-Сарай жағалауында серуендеңіз.",
+                weatherSummary: "☀️ +24°C • Оңтүстік климат, ашық аспан",
+                bestSeason: "Наурыз – Мамыр, Қыркүйек – Қараша",
+                dailyCost: 38000,
+                coords: "43.2978° С, 68.2711° Ш",
+                latLng: [43.2978, 68.2711],
+                gisAddress: "Қожа Ахмет Ясауи кесенесі, Әзірет Сұлтан қорығы, Түркістан",
+                gisUrl: "https://2gis.kz/turkestan/search/43.2978%2C68.2711",
+                googleMapsUrl: "https://maps.google.com/?q=43.2978,68.2711",
+                gear: ["Күннен қорғайтын бас киім", "Жеңіл мақта киім", "Ыңғайлы аяқ киім", "Күн көзілдірігі"],
+                uniqueStops: [
+                    { place: "Қожа Ахмет Ясауи кесенесі", time: "09:00 • ~2 сағ", desc: "Орта ғасырлық сәулет өнерінің көрнекті ескерткіші және тарихи кешен.", coords: [43.2978, 68.2711] },
+                    { place: "Әзірет Сұлтан қорық-мұражайы", time: "11:30 • ~1.5 сағ", desc: "Тарихи қазбалар, көне қолжазбалар мен өңірдің мәдени мұрасы таныстырылатын орын.", coords: [43.3012, 68.2685] },
+                    { place: "Керуен-Сарай туристік кешені", time: "18:30 • ~2.5 сағ", desc: "Жасанды арналары, шығыс үлгісіндегі галереялары және кешкі демалыс аймағы бар кешен.", coords: [43.2925, 68.2589] },
+                    { place: "Көне Түркістан (Күлтөбе) археологиялық паркі", time: "10:00 • ~2 сағ", desc: "Қаланың тарихи қабаттары мен көне қоныс орнын ашық аспан астында аралау.", coords: [43.2950, 68.2760] },
+                    { place: "Арыстан баб кесенесі (Отырар бағыты)", time: "09:30 • ~2 сағ", desc: "Сырдария мен Арыс өзендері аралығындағы тарихи кесене мен зиярат орны.", coords: [42.8458, 68.2489] },
+                    { place: "Көне Отырар қалашығы", time: "12:30 • ~2 сағ", desc: "Ұлы Жібек жолы бойындағы ортағасырлық ірі қаланың тарихи қалдықтары.", coords: [42.8511, 68.3014] }
+                ]
+            },
+            {
+                id: "mangystau",
+                name: "Маңғыстау",
+                filterGroup: "Батыс және Маңғыстау",
+                region: "Маңғыстау облысы • Үстірт & Каспий",
+                subtitle: "Шерқала тауы, Айрақты және Каспий жағалауы",
+                spanClass: "md:col-span-4 min-h-[390px]",
+                featured: false,
+                image: "https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?auto=format&fit=crop&w=1200&q=85",
+                shortDesc: "Қалдық таулар мен шатқалдар өлкесі: Шерқала, Айрақты қамалдар алқабы, Торыш және Каспий теңізі.",
+                fullStory: "Маңғыстау — шөлді жазықтар мен қалдық төбелердің, шатқалдар мен Каспий теңізі жағалауының ерекше өлкесі.",
+                travelAdvice: "Шалғай табиғи нүктелерге бару үшін 4x4 көлігін, жеткілікті су қорын және офлайн карталарды алдын ала дайындаңыз.",
+                weatherSummary: "☀️ +22°C • Құрғақ шөлді климат, самалды",
+                bestSeason: "Сәуір – Мамыр, Қыркүйек – Қазан",
+                dailyCost: 52000,
+                coords: "44.2564° С, 52.0017° Ш",
+                latLng: [44.2564, 52.0017],
+                gisAddress: "Шерқала тауы және Айрақты алқабы, Маңғыстау облысы",
+                gisUrl: "https://2gis.kz/aktau/search/44.2564%2C52.0017",
+                googleMapsUrl: "https://maps.google.com/?q=44.2564,52.0017",
+                gear: ["Шаңнан қорғайтын орамал", "Жоғары SPF күн кремі", "Треккинг бәтеңкесі", "Қосымша су қоры"],
+                uniqueStops: [
+                    { place: "Шерқала қалдық тауы", time: "09:30 • ~2.5 сағ", desc: "Дала ортасында оқшау көтерілген ерекше пішінді қалдық тау мен етегіндегі соқпақ.", coords: [44.2564, 52.0017] },
+                    { place: "Айрақты қамалдар алқабы", time: "15:00 • ~2.5 сағ", desc: "Жел мен су мүжіген тік қабырғалы қалдық төбелер алқабы.", coords: [44.3167, 52.3833] },
+                    { place: "Торыш шар тәрізді конкрециялар алқабы", time: "10:00 • ~2 сағ", desc: "Дала бетінде шашырап жатқан табиғи тас шарлар шоғыры.", coords: [44.3000, 52.6167] },
+                    { place: "Каспий теңізінің жартасты жағалауы (Ақтау)", time: "17:30 • ~2 сағ", desc: "Теңіз жағасындағы серуен жолы және күн батуын қарсы алу.", coords: [43.6350, 51.1480] }
+                ]
+            },
+            {
+                id: "bozjyra",
+                name: "Бозжыра",
+                filterGroup: "Батыс және Маңғыстау",
+                region: "Маңғыстау облысы • Үстірт батыс ернеуі",
+                subtitle: "Ақ борлы жартастар мен Үстірт шатқалы",
+                spanClass: "md:col-span-8 min-h-[390px]",
+                featured: true,
+                image: "https://images.unsplash.com/photo-1542401886-65d6c61db217?auto=format&fit=crop&w=1400&q=85",
+                shortDesc: "Үстірт үстіртінің батыс шетіндегі аппақ борлы шатқалдар, тік жарқабақтар және кең дала панорамасы.",
+                fullStory: "Бозжыра — Маңғыстаудың ең танымал табиғи нысандарының бірі. Мұнда үстірттің тік борлы беткейлері, төменгі далалық алаңдар мен шолу нүктелері қалыптасқан.",
+                travelAdvice: "Түнде және таңғы салқында жылы киім киіңіз. Тік жарқабақ жиегіне тым жақын тұрмай, қауіпсіз арақашықтықты сақтаңыз.",
+                weatherSummary: "🌤️ +20°C / +4°C • Күндіз жылы, түнде салқын",
+                bestSeason: "Сәуір – Мамыр, Қыркүйек – Қазан",
+                dailyCost: 58000,
+                coords: "43.4150° С, 54.0725° Ш",
+                latLng: [43.4150, 54.0725],
+                gisAddress: "Бозжыра шатқалы, Үстірт бағыты, Маңғыстау",
+                gisUrl: "https://2gis.kz/aktau/search/43.4150%2C54.0725",
+                googleMapsUrl: "https://maps.google.com/?q=43.4150,54.0725",
+                gear: ["Желбегей күртеше", "Күн көзілдірігі", "Треккинг аяқ киімі", "Powerbank", "5 л ауыз су"],
+                uniqueStops: [
+                    { place: "Бозжыраның жоғарғы шолу алаңы", time: "08:00 • ~2.5 сағ", desc: "Үстірт ернеуінен төменгі борлы жартастар мен шатқалға ашылатын кең көрініс.", coords: [43.4150, 54.0725] },
+                    { place: "Бозжыра қос шыңы (Азулар)", time: "11:00 • ~2 сағ", desc: "Ақ борлы сілемдердің ең айқын сұлбалары көрінетін нүкте.", coords: [43.4085, 54.0590] },
+                    { place: "Шатқал етегіндегі далалық соқпақ", time: "15:30 • ~2.5 сағ", desc: "Борлы беткейлердің түбімен жаяу және көлікпен жүру бағыты.", coords: [43.4210, 54.0480] }
+                ]
+            },
+            {
+                id: "shygys-kazakhstan",
+                name: "Шығыс Қазақстан",
+                filterGroup: "Шығыс Қазақстан",
+                region: "Шығыс Қазақстан облысы • Алтай сілемдері",
+                subtitle: "Бұқтырма су қоймасы, Сібе көлдері және тау өзендері",
+                spanClass: "md:col-span-4 min-h-[360px]",
+                featured: false,
+                image: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=85",
+                shortDesc: "Алтай тауларының бөктеріндегі орманды алқаптар, Бұқтырма су қоймасы, Сібе көлдері мен өзен аңғарлары.",
+                fullStory: "Шығыс Қазақстан — Алтай тауларының сілемдері, қылқан жапырақты ормандар, ірі су қоймалары мен тау өзендері тоғысқан өңір.",
+                travelAdvice: "Орман мен су жағасында серуендегенде су өткізбейтін аяқ киім және кене мен жәндіктерден қорғайтын құралдар қолданыңыз.",
+                weatherSummary: "🌤️ +17°C • Таза орман ауасы, қоңыржай",
+                bestSeason: "Маусым – Қыркүйек",
+                dailyCost: 44000,
+                coords: "49.6225° С, 83.5536° Ш",
+                latLng: [49.6225, 83.5536],
+                gisAddress: "Бұқтырма су қоймасы, Шығыс Қазақстан облысы",
+                gisUrl: "https://2gis.kz/oskemen/search/49.6225%2C83.5536",
+                googleMapsUrl: "https://maps.google.com/?q=49.6225,83.5536",
+                gear: ["Су өткізбейтін аяқ киім", "Жылы жемпір", "Жәндіктерден қорғайтын спрей", "Фотоаппарат"],
+                uniqueStops: [
+                    { place: "Сібе көлдері (Шалқар / Төртқара)", time: "10:00 • ~3 сағ", desc: "Жартасты беткейлер арасындағы таза көлдер жағасындағы демалыс.", coords: [49.6850, 82.6600] },
+                    { place: "Бұқтырма су қоймасының жағалауы", time: "15:00 • ~3 сағ", desc: "Қарағайлы жағалау, су беті панорамасы және тыныш серуен.", coords: [49.6225, 83.5536] },
+                    { place: "Өскемен Ертіс жағалауы және саябақтар", time: "18:00 • ~2 сағ", desc: "Ертіс пен Үлбі өзендері тоғысатын қала маңындағы серуен аймағы.", coords: [49.9480, 82.6280] }
+                ]
+            },
+            {
+                id: "katonkaragay",
+                name: "Қатонқарағай",
+                filterGroup: "Шығыс Қазақстан",
+                region: "Шығыс Қазақстан • Оңтүстік Алтай",
+                subtitle: "Қатонқарағай ұлттық паркі, Берел және тау аңғарлары",
+                spanClass: "md:col-span-4 min-h-[360px]",
+                featured: false,
+                image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=85",
+                shortDesc: "Оңтүстік Алтайдың қылқан жапырақты ормандары, мөлдір көлдері, Берел қорығы және тау аңғарлары.",
+                fullStory: "Қатонқарағай мемлекеттік ұлттық табиғи паркі — Алтай тауларының биік белдеулері, балқарағайлы және самырсынды ормандары, тау көлдері мен тарихи Берел қорғандары орналасқан ерекше табиғи аумақ.",
+                travelAdvice: "Аудан шекаралық белдеуге жақын болғандықтан, сапар барысында жеке куәлікті міндетті түрде өзіңізбен алып жүріңіз.",
+                weatherSummary: "❄️ +12°C / -2°C • Таулы тайга, таңғы салқын",
+                bestSeason: "Маусым – Қыркүйек",
+                dailyCost: 54000,
+                coords: "49.1700° С, 85.6000° Ш",
+                latLng: [49.1700, 85.6000],
+                gisAddress: "Катонқарағай мемлекеттік ұлттық табиғи паркі, ШҚО",
+                gisUrl: "https://2gis.kz/oskemen/search/49.1700%2C85.6000",
+                googleMapsUrl: "https://maps.google.com/?q=49.1700,85.6000",
+                gear: ["Жеке куәлік (міндетті)", "Су өткізбейтін бәтеңке", "Жылы күртеше", "Жаңбыр жамылғысы"],
+                uniqueStops: [
+                    { place: "Берел қорғандары және тарихи аңғар", time: "10:00 • ~2.5 сағ", desc: "Сақ дәуірінің ескерткіштері мен Бұқтырма өзенінің жоғарғы аңғары.", coords: [49.3650, 86.3850] },
+                    { place: "Язовое тау көлі", time: "14:30 • ~3 сағ", desc: "Алтайдың биік таулы беткейлері қоршаған мөлдір сулы тау көлі.", coords: [49.8400, 85.7600] },
+                    { place: "Қатонқарағай орман соқпақтары", time: "09:30 • ~2.5 сағ", desc: "Қылқан жапырақты орман ішіндегі таза ауа мен табиғи панорама нүктелері.", coords: [49.1700, 85.6000] }
+                ]
+            },
+            {
+                id: "burabay",
+                name: "Бурабай",
+                filterGroup: "Солтүстік және Орталық",
+                region: "Ақмола облысы • Көкшетау қыраты",
+                subtitle: "Оқжетпес, Жұмбақтас және қарағайлы ормандар",
+                spanClass: "md:col-span-4 min-h-[360px]",
+                featured: false,
+                image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=85",
+                shortDesc: "Көкшетау қыратындағы орманды көлдер, гранитті жартастар, Оқжетпес, Жұмбақтас және Бөлектау.",
+                fullStory: "Бурабай ұлттық табиғи паркі — ұсақ шоқылы қыраттар мен қарағайлы ормандардың арасында орналасқан көлдер өлкесі.",
+                travelAdvice: "Жартасты соқпақтарға табаны тайғанамайтын спорттық аяқ киіммен шығыңыз. Отбасылық демалысқа өте қолайлы.",
+                weatherSummary: "🌲 +16°C • Қарағайлы орман, таза ауа",
+                bestSeason: "Жыл бойы (Маусым – Қыркүйек ерекше)",
+                dailyCost: 44000,
+                coords: "53.0833° С, 70.3000° Ш",
+                latLng: [53.0833, 70.3000],
+                gisAddress: "Бурабай кенті, Бурабай ұлттық табиғи паркі",
+                gisUrl: "https://2gis.kz/kokshetau/search/53.0833%2C70.3000",
+                googleMapsUrl: "https://maps.google.com/?q=53.0833,70.3000",
+                gear: ["Спорттық аяқ киім", "Жеңіл желбегей", "Жәндіктерден қорғайтын спрей", "Термос"],
+                uniqueStops: [
+                    { place: "Абылай хан алаңы", time: "09:30 • ~1.5 сағ", desc: "Тарихи маңызы бар алаң, гранитті жартастар және орманмен қоршалған кеңістік.", coords: [53.0635, 70.2680] },
+                    { place: "Бөлектау шолу биіктігі", time: "11:30 • ~2 сағ", desc: "Әулиекөл мен көл бетіндегі Жұмбақтас жартасына көрініс ашылатын төбе.", coords: [53.0760, 70.2750] },
+                    { place: "Оқжетпес жартасы және көл жағалауы", time: "15:30 • ~2 сағ", desc: "Көл суындағы жартас пен қарағайлы жағалаудағы серуен.", coords: [53.0885, 70.2625] }
+                ]
+            },
+            {
+                id: "charyn",
+                name: "Шарын шатқалы",
+                filterGroup: "Оңтүстік және Алматы",
+                region: "Алматы облысы • Шарын өзені аңғары",
+                subtitle: "Қамалдар аңғары, құмтасты жартастар және өзен",
+                spanClass: "md:col-span-4 min-h-[360px]",
+                featured: false,
+                image: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1200&q=85",
+                shortDesc: "Шөгінді жыныстардан түзілген қызыл-қоңыр жартастар, Қамалдар аңғары және Шарын өзенінің жағалауы.",
+                fullStory: "Шарын шатқалы — Шарын өзенінің бойында қалыптасқан тік құмтасты жартастар мен шатқалдар жүйесі.",
+                travelAdvice: "Шатқал ішінде күн өтуі мүмкін, сондықтан бас киім, күннен қорғайтын крем және кемінде 2 литр ауыз су алыңыз.",
+                weatherSummary: "☀️ +23°C • Ашық, құрғақ дала желі",
+                bestSeason: "Сәуір – Қараша",
+                dailyCost: 40000,
+                coords: "43.3519° С, 79.0792° Ш",
+                latLng: [43.3519, 79.0792],
+                gisAddress: "Шарын мемлекеттік ұлттық табиғи паркі, Қамалдар аңғары",
+                gisUrl: "https://2gis.kz/almaty/search/43.3519%2C79.0792",
+                googleMapsUrl: "https://maps.google.com/?q=43.3519,79.0792",
+                gear: ["Бас киім", "2 литр ауыз су", "SPF күн кремі", "Ыңғайлы кроссовка"],
+                uniqueStops: [
+                    { place: "Қамалдар аңғары жаяу соқпағы", time: "09:30 • ~2.5 сағ", desc: "Биік жартасты бағандар арасымен өтетін негізгі шатқал соқпағы.", coords: [43.3519, 79.0792] },
+                    { place: "Шарын өзенінің жағалауы", time: "12:30 • ~1.5 сағ", desc: "Шатқал түбіндегі өзен бойында тынығу және көлеңкеде демалу.", coords: [43.3470, 79.0950] },
+                    { place: "Шатқалдың жоғарғы шолу нүктесі", time: "16:30 • ~1.5 сағ", desc: "Қызыл-қоңыр жартастар тізбегіне үстінен қарайтын панорамалық алаң.", coords: [43.3560, 79.0710] }
+                ]
+            },
+            {
+                id: "kolsai",
+                name: "Көлсай көлдері",
+                filterGroup: "Оңтүстік және Алматы",
+                region: "Алматы облысы • Күнгей Алатауы",
+                subtitle: "Төменгі және Ортаңғы Көлсай көлдері мен шыршалы орман",
+                spanClass: "md:col-span-4 min-h-[360px]",
+                featured: false,
+                image: "https://images.unsplash.com/photo-1580834341580-8c17a3a630ca?auto=format&fit=crop&w=1200&q=85",
+                shortDesc: "Күнгей Алатауы шатқалындағы тау көлдері, шыршалы беткейлер және жаяу трекинг соқпақтары.",
+                fullStory: "Көлсай көлдері — тау шатқалында орналасқан бірінен кейін бірі сатылана жатқан тау көлдері.",
+                travelAdvice: "Ортаңғы Көлсайға баратын жаяу жол бірнеше сағат алады, сондықтан уақыт пен күшті дұрыс есептеп, жылы киім алыңыз.",
+                weatherSummary: "🌤️ +15°C • Таза тау ауасы, кешкісін салқын",
+                bestSeason: "Мамыр – Қазан",
+                dailyCost: 48000,
+                coords: "42.9383° С, 78.3256° Ш",
+                latLng: [42.9383, 78.3256],
+                gisAddress: "Көлсай көлдері ұлттық паркі, Саты ауылы маңы",
+                gisUrl: "https://2gis.kz/almaty/search/42.9383%2C78.3256",
+                googleMapsUrl: "https://maps.google.com/?q=42.9383,78.3256",
+                gear: ["Треккинг аяқ киімі", "Флис жемпір", "Жаңбыр жамылғысы", "Жеке куәлік"],
+                uniqueStops: [
+                    { place: "Төменгі Көлсай көлі", time: "09:30 • ~2 сағ", desc: "Шыршалы беткейлермен қоршалған бірінші тау көлінің жағалауы.", coords: [42.9383, 78.3256] },
+                    { place: "Ортаңғы Көлсайға орман соқпағы", time: "12:00 • ~3.5 сағ", desc: "Тау беткейімен өтетін белсенді жаяу бағыт және екінші көл панорамасы.", coords: [42.9050, 78.3180] },
+                    { place: "Саты ауылының қонақ үй аймағы", time: "18:00 • ~2 сағ", desc: "Көлсай шатқалына жақын орналасқан ауылдағы кешкі тынығу және кешкі ас.", coords: [42.9960, 78.3950] }
+                ]
+            },
+            {
+                id: "kaindy",
+                name: "Қайыңды көлі",
+                filterGroup: "Оңтүстік және Алматы",
+                region: "Алматы облысы • Қайыңды шатқалы",
+                subtitle: "Су ішіндегі шырша діңдері мен тау шатқалы",
+                spanClass: "md:col-span-4 min-h-[360px]",
+                featured: false,
+                image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=85",
+                shortDesc: "Тау шатқалындағы су ішінде қалған шырша діңдерімен ерекшеленетін көл және жаяу серуен соқпағы.",
+                fullStory: "Қайыңды көлі — тау шатқалында пайда болған ерекше табиғи көл. Су бетінде тік шаншылып тұрған шырша діңдері саяхатшыларды қызықтырады.",
+                travelAdvice: "Шатқалға апаратын соңғы бөлікте тау беткейімен жаяу түсу және көтерілу қажет болады, сондықтан ыңғайлы аяқ киім киіңіз.",
+                weatherSummary: "🌤️ +13°C • Салқын тау климаты",
+                bestSeason: "Мамыр – Қазан",
+                dailyCost: 46000,
+                coords: "42.9844° С, 78.4658° Ш",
+                latLng: [42.9844, 78.4658],
+                gisAddress: "Қайыңды көлі, Көлсай көлдері ұлттық паркі",
+                gisUrl: "https://2gis.kz/almaty/search/42.9844%2C78.4658",
+                googleMapsUrl: "https://maps.google.com/?q=42.9844,78.4658",
+                gear: ["Тайғанамайтын аяқ киім", "Жылы күртеше", "Фотоаппарат", "Жеке куәлік"],
+                uniqueStops: [
+                    { place: "Қайыңды шатқалының кіреберісі", time: "09:30 • ~1.5 сағ", desc: "Тау аңғарымен көлге қарай бағыт алатын бастапқы бөлік.", coords: [43.0050, 78.4620] },
+                    { place: "Қайыңды көлінің жағалауы", time: "11:00 • ~2.5 сағ", desc: "Су ішіндегі шырша діңдері көрінетін негізгі көл айдыны.", coords: [42.9844, 78.4658] },
+                    { place: "Шатқал беткейіндегі шолу нүктесі", time: "14:00 • ~1.5 сағ", desc: "Көл мен қоршаған беткейлерге жоғарыдан қарайтын бағыт.", coords: [42.9890, 78.4710] }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 3. ҚОЛДАНБА КҮЙІ (STATE & LOCALSTORAGE)
+        // =========================================================================
+        let favoriteIds = JSON.parse(localStorage.getItem('sapar_ai_favorites') || '["kolsai", "bozjyra"]');
+        let tripHistory = JSON.parse(localStorage.getItem('sapar_ai_history') || '[]');
+        let currentRegionFilter = 'Барлығы';
+        let currentSearchQuery = '';
+        let currentPlanText = "";
+        let currentPlanObj = null;
+
+        let routeMapInstance = null;
+        let routeLayerGroup = null;
+        let routeMarkerInstances = [];
+        let flattenedRouteStops = [];
+        let currentMapMode = 'route';
+        let activeStopIndex = 0;
+        let tileErrorCount = 0;
+
+        // =========================================================================
+        // 4. БАСТАПҚЫ ЖҮКТЕУ
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            initNavbarScroll();
+            renderHeroBackdropButtons();
+            updateFavoriteBadges();
+            renderNatureGrid();
+            populatePlannerSelect();
+            initActiveRouteMap();
+
+            const initialPlan = buildSmartPlan(
+                "Орал",
+                "Көлсай көлдері",
+                3,
+                2,
+                "Стандарт",
+                "Жеке автокөлік / Жол талғамайтын көлік",
+                ["Табиғат және таулар", "Белсенді демалыс"]
+            );
+            renderPlanOutput(initialPlan, false);
+            initAssistantStudioWelcome(initialPlan);
+            renderTripHistory();
+            initScrollReveal();
+        });
+
+        // =========================================================================
+        // 5. ЖАРЫҚ / ҚАРАҢҒЫ РЕЖИМ
+        // =========================================================================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('sapar_ai_theme');
+            const isDark = savedTheme === 'dark';
+            if (isDark) document.documentElement.classList.add('dark');
+            updateThemeUI(isDark);
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('sapar_ai_theme', isDark ? 'dark' : 'light');
+            updateThemeUI(isDark);
+            showToast(isDark ? "Қараңғы режим қосылды" : "Жарық режим қосылды");
+        }
+
+        function updateThemeUI(isDark) {
+            const sun = document.getElementById('icon-sun');
+            const moon = document.getElementById('icon-moon');
+            const label = document.getElementById('theme-label');
+            if (isDark) {
+                sun.classList.remove('hidden');
+                moon.classList.add('hidden');
+                label.textContent = "Жарық";
+            } else {
+                sun.classList.add('hidden');
+                moon.classList.remove('hidden');
+                label.textContent = "Қараңғы";
+            }
+        }
+
+        // =========================================================================
+        // 6. НАВИГАЦИЯ SCROLL ЖӘНЕ МОБИЛЬДІ МӘЗІР
+        // =========================================================================
+        function initNavbarScroll() {
+            const navbar = document.getElementById('main-navbar');
+            const brandTitle = document.getElementById('nav-brand-title');
+            const brandSub = document.getElementById('nav-brand-sub');
+            const navLinks = document.getElementById('nav-links');
+            const themeBtn = document.getElementById('theme-toggle-btn');
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 60) {
+                    navbar.classList.add('nature-glass', 'shadow-lg');
+                    navbar.classList.remove('border-transparent');
+                    brandTitle.classList.remove('text-white');
+                    brandSub.classList.remove('text-sand-200/90');
+                    brandSub.classList.add('opacity-75');
+                    navLinks.classList.remove('text-white/95');
+                    themeBtn.classList.remove('text-white', 'bg-white/15');
+                    mobileBtn.classList.remove('text-white', 'bg-white/15');
+                } else {
+                    navbar.classList.remove('nature-glass', 'shadow-lg');
+                    navbar.classList.add('border-transparent');
+                    brandTitle.classList.add('text-white');
+                    brandSub.classList.add('text-sand-200/90');
+                    brandSub.classList.remove('opacity-75');
+                    navLinks.classList.add('text-white/95');
+                    themeBtn.classList.add('text-white', 'bg-white/15');
+                    mobileBtn.classList.add('text-white', 'bg-white/15');
+                }
+            });
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // =========================================================================
+        // 7. БАСТЫ ЭКРАННЫҢ 7 ТАБИҒАТ ФОНЫ
+        // =========================================================================
+        function renderHeroBackdropButtons() {
+            const container = document.getElementById('hero-backdrop-switcher');
+            container.innerHTML = heroBackdrops.map((item, idx) => `
+                <button type="button" onclick="changeHeroBackdrop(${idx})"
+                        class="hero-bg-btn px-3.5 py-1.5 rounded-full text-xs font-heading ${idx === 0 ? 'font-bold bg-gold-500 text-forest-950 shadow-md' : 'font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15'} transition-all">
+                    ${item.label}
+                </button>
+            `).join('');
+        }
+
+        function changeHeroBackdrop(index) {
+            const bgImg = document.getElementById('hero-bg-image');
+            const selected = heroBackdrops[index];
+            if (!selected || !bgImg) return;
+
+            bgImg.style.opacity = '0.35';
+            setTimeout(() => {
+                bgImg.src = selected.url;
+                bgImg.alt = selected.label;
+                bgImg.style.opacity = '0.9';
+            }, 180);
+
+            document.querySelectorAll('.hero-bg-btn').forEach((btn, idx) => {
+                btn.className = idx === index
+                    ? 'hero-bg-btn px-3.5 py-1.5 rounded-full text-xs font-heading font-bold bg-gold-500 text-forest-950 shadow-md transition-all'
+                    : 'hero-bg-btn px-3.5 py-1.5 rounded-full text-xs font-heading font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-all';
+            });
+        }
+
+        function handleHeroPrompt(e) {
+            e.preventDefault();
+            const query = document.getElementById('hero-search-input').value.trim();
+            if (!query) return;
+
+            const dayMatch = query.match(/(\d+)\s*күн/i);
+            const days = dayMatch ? Math.min(Math.max(parseInt(dayMatch[1]), 1), 7) : 3;
+            const matched = natureDestinations.find(d =>
+                query.toLowerCase().includes(d.name.split(' ')[0].toLowerCase())
+            );
+
+            if (matched) {
+                document.getElementById('plan-dest-select').value = matched.name;
+            }
+            document.getElementById('plan-days-slider').value = days;
+            updateDaysBadge(days);
+
+            document.getElementById('ai-planner').scrollIntoView({ behavior: 'smooth' });
+            handleGeneratePlan();
+        }
+
+        // =========================================================================
+        // 8. ТУРИСТІК ОРЫНДАР КАТАЛОГЫ (11 ОРЫН) ЖӘНЕ ТАҢДАУЛЫЛАР
+        // =========================================================================
+        function handleCatalogSearch(val) {
+            currentSearchQuery = val.trim().toLowerCase();
+            renderNatureGrid();
+        }
+
+        function filterNatureCards(region) {
+            currentRegionFilter = region;
+            document.querySelectorAll('.nature-filter-btn').forEach(btn => {
+                if (btn.dataset.region === region) {
+                    btn.className = 'nature-filter-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-heading font-bold bg-forest-800 dark:bg-gold-500 text-white dark:text-forest-950 shadow-md transition-all flex items-center gap-1.5';
+                } else {
+                    btn.className = 'nature-filter-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-heading font-semibold nature-glass hover:border-gold-500 transition-all flex items-center gap-1.5';
+                }
+            });
+            renderNatureGrid();
+        }
+
+        function toggleFavorite(destId, event) {
+            if (event) event.stopPropagation();
+            const idx = favoriteIds.indexOf(destId);
+            const dest = natureDestinations.find(d => d.id === destId);
+            if (idx === -1) {
+                favoriteIds.push(destId);
+                showToast(`♥ «${dest ? dest.name : 'Орын'}» таңдаулыларға сақталды!`);
+            } else {
+                favoriteIds.splice(idx, 1);
+                showToast(`«${dest ? dest.name : 'Орын'}» таңдаулылардан алынды.`);
+            }
+            localStorage.setItem('sapar_ai_favorites', JSON.stringify(favoriteIds));
+            updateFavoriteBadges();
+            renderNatureGrid();
+            renderFavoritesDrawer();
+        }
+
+        function updateFavoriteBadges() {
+            const count = favoriteIds.length;
+            document.getElementById('fav-count-badge').textContent = count;
+            document.getElementById('filter-fav-count').textContent = count;
+        }
+
+        function openFavoritesDrawer() {
+            renderFavoritesDrawer();
+            document.getElementById('favorites-drawer').classList.remove('hidden');
+        }
+
+        function closeFavoritesDrawer() {
+            document.getElementById('favorites-drawer').classList.add('hidden');
+        }
+
+        function renderFavoritesDrawer() {
+            const container = document.getElementById('favorites-drawer-list');
+            const favPlaces = natureDestinations.filter(d => favoriteIds.includes(d.id));
+            if (!favPlaces.length) {
+                container.innerHTML = `
+                    <div class="p-8 rounded-3xl border border-dashed border-gold-500/35 text-center space-y-2">
+                        <div class="text-3xl">♡</div>
+                        <div class="font-heading font-bold text-sm">Әзірге таңдаулы орындар жоқ</div>
+                        <p class="text-xs opacity-75">Карточкадағы жүрекше белгісін басып, ұнаған бағыттарды сақтаңыз.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = favPlaces.map(dest => `
+                <div class="p-3.5 rounded-2xl bg-cream-50/90 dark:bg-graphite-900/95 border border-gold-500/25 flex items-center gap-3">
+                    <img src="${dest.image}" alt="${dest.name}" onerror="this.src='https://placehold.co/200x200/143B2E/D4AF37?text=Sapar+AI'" class="w-16 h-16 rounded-xl object-cover shrink-0">
+                    <div class="min-w-0 flex-1">
+                        <div class="text-[11px] font-heading font-bold text-gold-600 dark:text-gold-400 truncate">${dest.region}</div>
+                        <div class="font-heading font-bold text-sm truncate">${dest.name}</div>
+                        <div class="flex items-center gap-2 mt-1.5">
+                            <button type="button" onclick="closeFavoritesDrawer(); openDetailModal('${dest.id}')" class="text-xs font-heading font-bold underline text-forest-800 dark:text-gold-400">Толығырақ</button>
+                            <a href="${dest.gisUrl}" target="_blank" rel="noopener noreferrer" class="text-xs font-heading font-bold text-emerald-600 dark:text-emerald-400">2GIS ↗</a>
+                        </div>
+                    </div>
+                    <button type="button" onclick="toggleFavorite('${dest.id}')" class="p-2 text-rose-500 hover:scale-110 transition-transform" title="Өшіру">♥</button>
+                </div>
+            `).join('');
+        }
+
+        function renderNatureGrid() {
+            const grid = document.getElementById('editorial-nature-grid');
+            let filtered = natureDestinations;
+
+            if (currentRegionFilter === 'Таңдаулылар') {
+                filtered = filtered.filter(d => favoriteIds.includes(d.id));
+            } else if (currentRegionFilter !== 'Барлығы') {
+                filtered = filtered.filter(d => d.filterGroup === currentRegionFilter);
+            }
+
+            if (currentSearchQuery) {
+                filtered = filtered.filter(d =>
+                    d.name.toLowerCase().includes(currentSearchQuery) ||
+                    d.region.toLowerCase().includes(currentSearchQuery) ||
+                    d.shortDesc.toLowerCase().includes(currentSearchQuery) ||
+                    d.subtitle.toLowerCase().includes(currentSearchQuery)
+                );
+            }
+
+            document.getElementById('catalog-result-info').textContent = `${filtered.length} туристік орын көрсетілуде`;
+
+            if (!filtered.length) {
+                grid.innerHTML = `
+                    <div class="md:col-span-12 nature-glass rounded-[2rem] p-12 text-center space-y-3">
+                        <div class="text-4xl">🧭</div>
+                        <h3 class="font-display text-2xl font-bold">Сұраныс бойынша орын табылмады</h3>
+                        <p class="text-sm opacity-75">Басқа сөзбен іздеп көріңіз немесе «Барлығы (11)» сүзгісін таңдаңыз.</p>
+                        <button type="button" onclick="currentSearchQuery=''; document.getElementById('catalog-search-input').value=''; filterNatureCards('Барлығы');" class="px-5 py-2.5 rounded-2xl btn-nature-gold text-xs font-heading font-extrabold">Барлығын көрсету</button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map((dest) => {
+                const isFav = favoriteIds.includes(dest.id);
+                const colClass = (currentRegionFilter === 'Барлығы' && !currentSearchQuery)
+                    ? dest.spanClass
+                    : 'md:col-span-6 min-h-[380px]';
+
+                return `
+                <article class="editorial-card relative rounded-[2rem] overflow-hidden shadow-xl border border-gold-500/25 bg-forest-950 text-white group flex flex-col justify-end ${colClass} reveal-on-scroll">
+                    <img src="${dest.image}"
+                         alt="${dest.name}"
+                         onerror="this.src='https://placehold.co/1200x800/143B2E/D4AF37?text=${encodeURIComponent(dest.name)}'"
+                         class="card-photo absolute inset-0 w-full h-full object-cover opacity-85">
+                    <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/50 to-transparent"></div>
+
+                    <div class="absolute top-5 left-5 right-5 flex items-center justify-between gap-2 z-10">
+                        <span class="px-3.5 py-1.5 rounded-full bg-forest-950/80 backdrop-blur-md border border-gold-500/40 text-gold-400 text-xs font-heading font-bold">
+                            📍 ${dest.region}
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-black/55 backdrop-blur-md text-cream-50 text-xs font-heading font-semibold">
+                                ${dest.weatherSummary.split('•')[0].trim()}
+                            </span>
+                            <button type="button" onclick="toggleFavorite('${dest.id}', event)"
+                                    class="w-9 h-9 rounded-full bg-forest-950/80 hover:bg-forest-900 backdrop-blur-md border border-white/20 flex items-center justify-center text-base transition-transform hover:scale-110 ${isFav ? 'text-rose-500' : 'text-white'}"
+                                    title="Таңдаулыларға сақтау">
+                                ${isFav ? '♥' : '♡'}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 p-6 sm:p-8">
+                        <div class="text-xs font-heading font-semibold text-gold-400 uppercase tracking-wider mb-1">
+                            ${dest.subtitle}
+                        </div>
+                        <h3 class="font-display ${dest.featured && currentRegionFilter === 'Барлығы' && !currentSearchQuery ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl'} font-bold leading-tight mb-2.5">
+                            ${dest.name}
+                        </h3>
+                        <p class="text-xs sm:text-sm text-cream-200/90 leading-relaxed mb-5 line-clamp-2 max-w-xl">
+                            ${dest.shortDesc}
+                        </p>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="openDetailModal('${dest.id}')"
+                                    class="px-5 py-2.5 rounded-2xl btn-nature-gold text-xs sm:text-sm font-heading font-extrabold">
+                                Толығырақ
+                            </button>
+                            <a href="${dest.gisUrl}" target="_blank" rel="noopener noreferrer"
+                               class="px-3.5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white text-xs font-heading font-bold transition-all flex items-center gap-1">
+                                <span>🧭</span>
+                                <span>2GIS</span>
+                            </a>
+                            <a href="${dest.googleMapsUrl}" target="_blank" rel="noopener noreferrer"
+                               class="px-3.5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white text-xs font-heading font-bold transition-all flex items-center gap-1">
+                                <span>🗺️</span>
+                                <span>Google Maps</span>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+
+            initScrollReveal();
+        }
+
+        function openDetailModal(destId) {
+            const dest = natureDestinations.find(d => d.id === destId);
+            if (!dest) return;
+            const isFav = favoriteIds.includes(dest.id);
+
+            document.getElementById('modal-photo').src = dest.image;
+            document.getElementById('modal-region').textContent = dest.region;
+            document.getElementById('modal-weather-badge').textContent = dest.weatherSummary;
+            document.getElementById('modal-title').textContent = dest.name;
+            document.getElementById('modal-coords').textContent = `GPS: ${dest.coords}`;
+            document.getElementById('modal-full-story').textContent = dest.fullStory;
+            document.getElementById('modal-advice').textContent = dest.travelAdvice;
+            document.getElementById('modal-season').textContent = dest.bestSeason;
+            document.getElementById('modal-cost').textContent = `${dest.dailyCost.toLocaleString('ru-RU')} ₸ / күн`;
+            document.getElementById('modal-gis-addr').textContent = dest.gisAddress;
+            document.getElementById('modal-2gis-btn').href = dest.gisUrl;
+            document.getElementById('modal-google-btn').href = dest.googleMapsUrl;
+
+            const favBtn = document.getElementById('modal-fav-btn');
+            favBtn.textContent = isFav ? '♥' : '♡';
+            favBtn.className = `w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 flex items-center justify-center transition-colors text-lg ${isFav ? 'text-rose-500' : 'text-white'}`;
+            favBtn.onclick = () => {
+                toggleFavorite(dest.id);
+                const updatedFav = favoriteIds.includes(dest.id);
+                favBtn.textContent = updatedFav ? '♥' : '♡';
+                favBtn.className = `w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 flex items-center justify-center transition-colors text-lg ${updatedFav ? 'text-rose-500' : 'text-white'}`;
+            };
+
+            document.getElementById('modal-plan-btn').onclick = () => {
+                closeDetailModal();
+                selectDestForPlanner(dest.id);
+            };
+
+            document.getElementById('detail-modal').classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 9. ИНТЕЛЛЕКТУАЛДЫ САПАР ҚҰРАСТЫРУ ЖҮЙЕСІ (1 КҮН VS 2-7 КҮН, ҚАЙТАЛАНБАЙТЫН ОРЫНДАР)
+        // =========================================================================
+        const originCityDistancesKm = {
+            "Орал": {
+                "Көлсай көлдері": 2850, "Қайыңды көлі": 2870, "Шарын шатқалы": 2920,
+                "Алматы және Алматы облысы": 2700, "Астана": 1750, "Түркістан": 2050,
+                "Маңғыстау": 1350, "Бозжыра": 1580, "Шығыс Қазақстан": 2820,
+                "Қатонқарағай": 3150, "Бурабай": 1950
+            },
+            "Астана": {
+                "Көлсай көлдері": 1450, "Қайыңды көлі": 1470, "Шарын шатқалы": 1500,
+                "Алматы және Алматы облысы": 1220, "Астана": 35, "Түркістан": 1480,
+                "Маңғыстау": 2350, "Бозжыра": 2550, "Шығыс Қазақстан": 1050,
+                "Қатонқарағай": 1380, "Бурабай": 260
+            },
+            "Алматы": {
+                "Көлсай көлдері": 300, "Қайыңды көлі": 290, "Шарын шатқалы": 220,
+                "Алматы және Алматы облысы": 45, "Астана": 1220, "Түркістан": 700,
+                "Маңғыстау": 2850, "Бозжыра": 3050, "Шығыс Қазақстан": 1080,
+                "Қатонқарағай": 1250, "Бурабай": 1450
+            }
+        };
+
+        function getSelectedInterests() {
+            const selected = Array.from(document.querySelectorAll('.interest-chip.is-selected')).map(btn => btn.dataset.interest);
+            return selected.length ? selected : ["Табиғат және таулар"];
+        }
+
+        function toggleInterestTag(btn) {
+            const isSelected = btn.classList.toggle('is-selected');
+            btn.className = isSelected
+                ? 'interest-chip is-selected px-3 py-1.5 rounded-xl text-xs font-heading font-bold bg-forest-800 text-gold-400 border border-gold-500/50 transition-all'
+                : 'interest-chip px-3 py-1.5 rounded-xl text-xs font-heading font-bold planner-subcard border border-transparent hover:border-gold-500 transition-all';
+        }
+
+        function populatePlannerSelect() {
+            const select = document.getElementById('plan-dest-select');
+            select.innerHTML = natureDestinations.map(d => `<option value="${d.name}">${d.name}</option>`).join('');
+            select.value = "Көлсай көлдері";
+        }
+
+        function onSelectDestChange(val) {
+            const dest = natureDestinations.find(d => d.name === val);
+            if (dest) document.getElementById('out-banner-img').src = dest.image;
+        }
+
+        function updateDaysBadge(days) {
+            document.getElementById('plan-days-badge').textContent = `${days} күн`;
+        }
+
+        function updateTravelersBadge(count) {
+            document.getElementById('plan-travelers-badge').textContent = `${count} адам`;
+        }
+
+        function selectDestForPlanner(destId) {
+            const dest = natureDestinations.find(d => d.id === destId);
+            if (!dest) return;
+            document.getElementById('plan-dest-select').value = dest.name;
+            document.getElementById('ai-planner').scrollIntoView({ behavior: 'smooth' });
+            handleGeneratePlan();
+        }
+
+        function handleGeneratePlan(e) {
+            if (e) e.preventDefault();
+            const originCity = document.getElementById('plan-origin-city').value || "Орал";
+            const destName = document.getElementById('plan-dest-select').value || "Көлсай көлдері";
+            const days = Math.min(Math.max(parseInt(document.getElementById('plan-days-slider').value) || 3, 1), 7);
+            const travelers = Math.min(Math.max(parseInt(document.getElementById('plan-travelers-slider').value) || 2, 1), 10);
+            const transport = document.getElementById('plan-transport-select').value || "Жеке автокөлік / Жол талғамайтын көлік";
+            const budget = document.querySelector('input[name="plan_budget"]:checked')?.value || "Стандарт";
+            const interests = getSelectedInterests();
+
+            const loader = document.getElementById('plan-loader');
+            const output = document.getElementById('plan-output-card');
+
+            output.classList.add('hidden');
+            loader.classList.remove('hidden');
+
+            setTimeout(() => {
+                const plan = buildSmartPlan(originCity, destName, days, travelers, budget, transport, interests);
+                renderPlanOutput(plan, true);
+                loader.classList.add('hidden');
+                output.classList.remove('hidden');
+                switchOutputTab('schedule');
+                showToast(`${originCity} → ${plan.destination} (${days} күн) маршруты құрастырылды!`);
+            }, 300);
+        }
+
+        function buildSmartPlan(originCity, destName, days, travelers, budget, transport, interests) {
+            const matched = natureDestinations.find(d => d.name === destName) || natureDestinations[0];
+            const usedPlaceNames = new Set();
+            const stopPool = [];
+
+            const addUniqueCandidate = (candidate, photoUrl) => {
+                if (!candidate || !candidate.place) return;
+                const key = candidate.place.trim().toLowerCase();
+                if (!usedPlaceNames.has(key)) {
+                    usedPlaceNames.add(key);
+                    stopPool.push({
+                        place: candidate.place,
+                        time: candidate.time || "10:00 • ~2 сағ",
+                        desc: candidate.desc,
+                        coords: candidate.coords || matched.latLng,
+                        photo: photoUrl || matched.image,
+                        gisUrl: `https://2gis.kz/search/${encodeURIComponent(candidate.place + ' ' + matched.name.split(' ')[0])}`
+                    });
+                }
+            };
+
+            matched.uniqueStops.forEach(st => addUniqueCandidate(st, matched.image));
+
+            natureDestinations.forEach(other => {
+                if (other.id !== matched.id) {
+                    other.uniqueStops.forEach(st => {
+                        addUniqueCandidate({
+                            place: `${st.place} (${other.name.split(' ')[0]})`,
+                            time: st.time,
+                            desc: `${st.desc} — маршрутты кеңейту бағыты.`,
+                            coords: st.coords
+                        }, other.image);
+                    });
+                }
+            });
+
+            const schedule = [];
+            let cursor = 0;
+
+            if (days === 1) {
+                const oneDayStops = [];
+                for (let s = 0; s < Math.min(3, stopPool.length); s++) {
+                    const item = stopPool[cursor++];
+                    oneDayStops.push({
+                        ...item,
+                        desc: `${item.desc} (1 күндік экспресс-маршруттың ${s + 1}-кезеңі: ${interests.join(', ')}).`
+                    });
+                }
+                schedule.push({
+                    dayNumber: 1,
+                    title: `Бір күндік шолу бағдарламасы — ${matched.name} (${interests[0]})`,
+                    summaryNote: "Бір күн ішіндегі басты нүктелерге бағытталған ықшам жоспар.",
+                    stops: oneDayStops
+                });
+            } else {
+                const dayThemes = [
+                    "Негізгі табиғи/сәулеттік нысандармен танысу",
+                    "Тереңдетілген маршрут және жаңа нүктелер",
+                    "Панорамалық бағыттар мен жергілікті мәдениет",
+                    "Тыныш табиғи аймақтар және этно-демалыс",
+                    "Шалғай соқпақтар мен фото-нүктелер",
+                    "Еркін зерттеу және жаңа бағыттар",
+                    "Қорытынды серуен және қайтуға дайындық"
+                ];
+
+                for (let d = 0; d < days; d++) {
+                    const dayStops = [];
+                    for (let k = 0; k < 2; k++) {
+                        if (cursor < stopPool.length) {
+                            const rawStop = stopPool[cursor++];
+                            dayStops.push({
+                                ...rawStop,
+                                desc: `${rawStop.desc} (${d + 1}-күнге арналған қайталанбайтын нүкте).`
+                            });
+                        }
+                    }
+                    schedule.push({
+                        dayNumber: d + 1,
+                        title: `${dayThemes[d % dayThemes.length]} (${interests[d % interests.length]})`,
+                        summaryNote: `${d + 1}-күннің орындары басқа күндерде қайталанбайды.`,
+                        stops: dayStops
+                    });
+                }
+            }
+
+            const distKm = (originCityDistancesKm[originCity] && originCityDistancesKm[originCity][matched.name]) || 1250;
+            const tierMult = budget === "Эконом" ? 0.72 : (budget === "Премиум" ? 1.8 : 1.0);
+            const transportRatePerKm = transport.includes("Ұшақ") ? 45 : (transport.includes("Пойыз") ? 18 : (transport.includes("автобус") ? 15 : 24));
+
+            const rawTransport = Math.round((distKm * transportRatePerKm * Math.max(1, Math.ceil(travelers / 2))) / 1000) * 1000;
+            const rawStay = Math.round((matched.dailyCost * 0.36 * days * travelers * tierMult) / 1000) * 1000;
+            const rawFood = Math.round((matched.dailyCost * 0.24 * days * travelers * tierMult) / 1000) * 1000;
+            const rawGuidePark = Math.round((matched.dailyCost * 0.18 * days * travelers * tierMult) / 1000) * 1000;
+            const totalNumeric = rawTransport + rawStay + rawFood + rawGuidePark;
+
+            const transportTip = transport.includes("Ұшақ")
+                ? `${originCity} қаласынан әуе рейсімен келген соң, табиғи бағыттарға алдын ала келісілген трансфермен шыққан ыңғайлы.`
+                : transport.includes("Пойыз")
+                ? `Пойызбен сапарлағанда билетті алдын ала алып, станциядан негізгі нүктелерге жету бағытын нақтылап алыңыз.`
+                : `Автокөлікпен сапарда (${originCity} → ${matched.name}, ~${distKm} км) демалу және жанармай құю нүктелерін алдын ала жоспарлаңыз.`;
+
+            return {
+                id: 'trip_' + Date.now(),
+                createdAt: new Date().toLocaleDateString('kk-KZ', { day: '2-digit', month: 'long', year: 'numeric' }),
+                originCity,
+                destination: matched.name,
+                days,
+                travelers,
+                budget,
+                transport,
+                interests,
+                distanceKm: distKm,
+                totalNumeric,
+                totalCost: totalNumeric.toLocaleString('ru-RU') + " ₸",
+                breakdown: {
+                    transport: rawTransport.toLocaleString('ru-RU') + " ₸",
+                    stay: rawStay.toLocaleString('ru-RU') + " ₸",
+                    food: rawFood.toLocaleString('ru-RU') + " ₸",
+                    guidePark: rawGuidePark.toLocaleString('ru-RU') + " ₸"
+                },
+                weatherSummary: matched.weatherSummary,
+                travelAdvice: `${matched.travelAdvice} ${transportTip}`,
+                bannerImg: matched.image,
+                coords: matched.coords,
+                latLng: matched.latLng,
+                gisAddress: matched.gisAddress,
+                gisUrl: matched.gisUrl,
+                googleMapsUrl: matched.googleMapsUrl,
+                schedule,
+                gear: matched.gear
+            };
+        }
+
+        function renderPlanOutput(plan, saveToHistory = true) {
+            currentPlanObj = plan;
+            updateAssistantContextSummary(plan);
+            document.getElementById('out-title').textContent = plan.destination;
+            document.getElementById('out-subtitle').textContent = `${plan.originCity} → ${plan.destination} • ${plan.days} күндік • ${plan.travelers} адам • ${plan.interests.join(', ')}`;
+            document.getElementById('out-style-badge').textContent = `${plan.originCity} → ${plan.destination}`;
+            document.getElementById('out-coords-badge').textContent = `${plan.transport} • ~${plan.distanceKm} км`;
+            document.getElementById('out-banner-img').src = plan.bannerImg;
+            document.getElementById('out-cost').textContent = plan.totalCost;
+            document.getElementById('out-budget-tag').textContent = `${plan.budget} • ${plan.days} күн • ${plan.travelers} адам`;
+            document.getElementById('out-2gis-link').href = plan.gisUrl;
+
+            document.getElementById('panel-schedule').innerHTML = plan.schedule.map((day, dIdx) => `
+                <div class="relative pl-7 border-l-2 border-gold-500/60">
+                    <div class="absolute -left-3.5 top-0 w-7 h-7 rounded-full bg-forest-800 text-gold-400 text-xs font-heading font-extrabold flex items-center justify-center border-2 border-gold-500">
+                        ${day.dayNumber || (dIdx + 1)}
+                    </div>
+                    <div class="mb-3">
+                        <h4 class="font-display text-xl sm:text-2xl font-bold">${day.dayNumber || (dIdx + 1)}-күн: ${day.title}</h4>
+                        <p class="text-xs opacity-75 mt-0.5">${day.summaryNote || ''}</p>
+                    </div>
+                    <div class="space-y-3">
+                        ${day.stops.map((st, sIdx) => `
+                            <div class="p-4 rounded-2xl planner-subcard flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div class="space-y-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="px-2.5 py-0.5 rounded-lg bg-forest-800 text-gold-400 text-xs font-heading font-extrabold">${sIdx + 1}-орын</span>
+                                        <span class="px-2.5 py-0.5 rounded-lg bg-gold-500/20 text-forest-950 dark:text-gold-400 text-xs font-heading font-bold">${st.time}</span>
+                                        <h5 class="font-heading font-extrabold text-sm sm:text-base">${st.place}</h5>
+                                    </div>
+                                    <p class="text-xs sm:text-sm opacity-85 leading-relaxed">${st.desc}</p>
+                                </div>
+                                <a href="${st.gisUrl || plan.gisUrl}" target="_blank" rel="noopener noreferrer"
+                                   class="px-3.5 py-2 rounded-xl btn-nature-gold text-xs font-heading font-extrabold shrink-0 self-start">
+                                    🧭 2GIS бағыт ↗
+                                </a>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('panel-budget-calc').innerHTML = `
+                <div class="p-4 rounded-2xl planner-subcard flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <div class="text-xs font-heading font-extrabold uppercase opacity-75">Есептелген жалпы смета</div>
+                        <div class="text-xs opacity-80 mt-0.5">${plan.originCity} → ${plan.destination} • ${plan.days} күн • ${plan.travelers} адам • «${plan.budget}»</div>
+                    </div>
+                    <div class="font-heading text-2xl font-extrabold text-gold-600 dark:text-gold-400">${plan.totalCost}</div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-4 rounded-2xl planner-subcard">
+                        <div class="text-xs font-semibold opacity-75">🚙 Көлік / Жол шығыны (~${plan.distanceKm} км)</div>
+                        <div class="font-heading text-lg font-extrabold mt-1">${plan.breakdown.transport}</div>
+                    </div>
+                    <div class="p-4 rounded-2xl planner-subcard">
+                        <div class="text-xs font-semibold opacity-75">🏡 Тұру / Қонақ үй (${plan.days} түн)</div>
+                        <div class="font-heading text-lg font-extrabold mt-1">${plan.breakdown.stay}</div>
+                    </div>
+                    <div class="p-4 rounded-2xl planner-subcard">
+                        <div class="text-xs font-semibold opacity-75">🍲 Тамақтану (${plan.travelers} адам)</div>
+                        <div class="font-heading text-lg font-extrabold mt-1">${plan.breakdown.food}</div>
+                    </div>
+                    <div class="p-4 rounded-2xl planner-subcard">
+                        <div class="text-xs font-semibold opacity-75">🎟️ Ұлттық парк & Гид</div>
+                        <div class="font-heading text-lg font-extrabold mt-1">${plan.breakdown.guidePark}</div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('panel-gis-food').innerHTML = `
+                <div class="p-4 rounded-2xl planner-subcard">
+                    <div class="text-xs font-heading font-extrabold text-gold-600 dark:text-gold-400 uppercase mb-1">🌤️ Ауа райы және маусым</div>
+                    <p class="text-sm font-semibold">${plan.weatherSummary}</p>
+                </div>
+                <div class="p-4 rounded-2xl planner-subcard">
+                    <div class="text-xs font-heading font-extrabold text-gold-600 dark:text-gold-400 uppercase mb-1">💡 Сапар кеңестері</div>
+                    <p class="text-sm opacity-90 leading-relaxed">${plan.travelAdvice}</p>
+                </div>
+                <div class="p-4 rounded-2xl planner-subcard flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="text-xs font-heading font-extrabold text-gold-600 dark:text-gold-400 uppercase">📍 Картадағы бағдар</div>
+                        <div class="font-heading font-bold text-sm mt-0.5">${plan.gisAddress}</div>
+                        <div class="text-xs font-mono opacity-75 mt-0.5">GPS: ${plan.coords}</div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <a href="${plan.gisUrl}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl btn-nature-gold text-xs font-heading font-extrabold">2GIS ↗</a>
+                        <a href="${plan.googleMapsUrl}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl btn-nature-forest text-xs font-heading font-bold">Google Maps ↗</a>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('panel-gear').innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${plan.gear.map(item => `
+                        <label class="flex items-center gap-3 p-3.5 rounded-2xl planner-subcard cursor-pointer">
+                            <input type="checkbox" checked class="w-4 h-4 accent-gold-500 rounded">
+                            <span class="text-sm font-medium">${item}</span>
+                        </label>
+                    `).join('')}
+                </div>
+            `;
+
+            const flatStops = [];
+            let seqCounter = 1;
+            plan.schedule.forEach((day, dIdx) => {
+                day.stops.forEach(st => {
+                    flatStops.push({
+                        seq: seqCounter++,
+                        dayNumber: day.dayNumber || (dIdx + 1),
+                        place: st.place,
+                        time: st.time,
+                        desc: st.desc,
+                        photo: st.photo || plan.bannerImg,
+                        coords: st.coords || plan.latLng,
+                        gisUrl: st.gisUrl || plan.gisUrl
+                    });
+                });
+            });
+            flattenedRouteStops = flatStops;
+            currentMapMode = 'route';
+            updateMapModeButtons();
+            renderActiveRouteMap(plan, flattenedRouteStops, true);
+
+            currentPlanText = `SAPAR AI МАРШРУТЫ: ${plan.originCity} → ${plan.destination} (${plan.days} күн, ${plan.travelers} адам, ${plan.totalCost})\n` +
+                plan.schedule.map((d, i) => `\n${i + 1}-күн: ${d.title}\n` + d.stops.map((s, idx) => `  ${idx + 1}. [${s.time}] ${s.place} — ${s.desc}`).join('\n')).join('\n') +
+                `\n\nКеңестер: ${plan.travelAdvice}\n2GIS: ${plan.gisUrl}`;
+
+            if (saveToHistory) savePlanToHistory(plan);
+        }
+
+        function switchOutputTab(tabName) {
+            const tabs = ['schedule', 'budget-calc', 'gis-food', 'gear'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const panel = document.getElementById(`panel-${t}`);
+                if (t === tabName) {
+                    btn.className = 'py-3.5 text-xs sm:text-sm font-heading font-extrabold text-gold-600 dark:text-gold-400 border-b-2 border-gold-500 whitespace-nowrap';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'py-3.5 text-xs sm:text-sm font-heading font-bold opacity-75 hover:opacity-100 border-b-2 border-transparent whitespace-nowrap';
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        // =========================================================================
+        // 10. ИНТЕРАКТИВТІ МАРШРУТ КАРТАСЫ (LEAFLET + ВЕКТОРЛЫҚ SVG РЕЗЕРВ + 2GIS)
+        // =========================================================================
+        function calcHaversineKm(c1, c2) {
+            if (!c1 || !c2) return 0;
+            const toRad = (deg) => deg * Math.PI / 180;
+            const R = 6371;
+            const dLat = toRad(c2[0] - c1[0]);
+            const dLon = toRad(c2[1] - c1[1]);
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                      Math.cos(toRad(c1[0])) * Math.cos(toRad(c2[0])) *
+                      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
+        }
+
+        function showFallbackVectorNavigator() {
+            const mapEl = document.getElementById('active-route-map');
+            const fallbackEl = document.getElementById('fallback-vector-navigator');
+            if (mapEl) mapEl.classList.add('hidden');
+            if (fallbackEl) fallbackEl.classList.remove('hidden');
+            renderFallbackVectorSvg(flattenedRouteStops);
+        }
+
+        function renderFallbackVectorSvg(stops) {
+            const svg = document.getElementById('fallback-route-svg');
+            if (!svg || !stops.length) return;
+
+            const lats = stops.map(s => s.coords[0]);
+            const lngs = stops.map(s => s.coords[1]);
+            const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+            const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+            const latSpan = (maxLat - minLat) || 0.05;
+            const lngSpan = (maxLng - minLng) || 0.05;
+
+            const points = stops.map((s, idx) => {
+                const x = stops.length === 1 ? 400 : 90 + ((s.coords[1] - minLng) / lngSpan) * 620;
+                const y = stops.length === 1 ? 130 : 210 - ((s.coords[0] - minLat) / latSpan) * 160;
+                return { x, y, stop: s, idx };
+            });
+
+            const polyStr = points.map(p => `${p.x},${p.y}`).join(' ');
+            svg.innerHTML = `
+                <defs>
+                    <pattern id="nav-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(212,175,55,0.12)" stroke-width="1"/>
+                    </pattern>
+                </defs>
+                <rect width="800" height="260" rx="16" fill="url(#nav-grid)" />
+                ${points.length > 1 ? `<polyline points="${polyStr}" fill="none" stroke="#D4AF37" stroke-width="3.5" stroke-dasharray="8 6" />` : ''}
+                ${points.map(p => `
+                    <g style="cursor:pointer" onclick="highlightRouteStop(${p.idx}, true)">
+                        <circle cx="${p.x}" cy="${p.y}" r="${p.idx === activeStopIndex ? 20 : 15}" fill="${p.idx === activeStopIndex ? '#D4AF37' : '#143B2E'}" stroke="#D4AF37" stroke-width="2.5" />
+                        <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" fill="${p.idx === activeStopIndex ? '#0A0F0D' : '#F4EFE6'}" font-family="Manrope, sans-serif" font-weight="800" font-size="12">${p.stop.seq}</text>
+                        <text x="${p.x}" y="${p.y + 32}" text-anchor="middle" fill="#F4EFE6" font-family="Inter, sans-serif" font-weight="600" font-size="11">${p.stop.place.slice(0, 22)}</text>
+                    </g>
+                `).join('')}
+            `;
+        }
+
+        function initActiveRouteMap() {
+            const mapEl = document.getElementById('active-route-map');
+            if (!mapEl) return;
+
+            if (typeof L === 'undefined') {
+                showFallbackVectorNavigator();
+                return;
+            }
+            if (routeMapInstance) return;
+
+            try {
+                routeMapInstance = L.map('active-route-map', {
+                    center: [42.9383, 78.3256],
+                    zoom: 11,
+                    scrollWheelZoom: false
+                });
+
+                const primaryTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                    attribution: '&copy; OpenStreetMap &copy; CARTO | Sapar AI & 2GIS',
+                    subdomains: 'abcd',
+                    maxZoom: 18
+                });
+
+                primaryTiles.on('tileerror', () => {
+                    tileErrorCount++;
+                    if (tileErrorCount >= 4) {
+                        showFallbackVectorNavigator();
+                    }
+                });
+
+                primaryTiles.addTo(routeMapInstance);
+                routeLayerGroup = L.layerGroup().addTo(routeMapInstance);
+            } catch (err) {
+                showFallbackVectorNavigator();
+            }
+        }
+
+        function stepRouteStop(delta) {
+            if (!flattenedRouteStops.length) return;
+            const nextIdx = (activeStopIndex + delta + flattenedRouteStops.length) % flattenedRouteStops.length;
+            highlightRouteStop(nextIdx, true);
+        }
+
+        function setMapMode(mode) {
+            currentMapMode = mode;
+            updateMapModeButtons();
+            if (mode === 'all') {
+                const allStops = natureDestinations.map((d, idx) => ({
+                    seq: idx + 1,
+                    dayNumber: idx + 1,
+                    place: d.name,
+                    time: d.region,
+                    desc: d.shortDesc,
+                    photo: d.image,
+                    coords: d.latLng,
+                    gisUrl: d.gisUrl
+                }));
+                flattenedRouteStops = allStops;
+                renderActiveRouteMap({ destination: "Қазақстанның 11 өңірі", days: 11 }, allStops, false);
+            } else if (currentPlanObj) {
+                renderPlanOutput(currentPlanObj, false);
+            }
+        }
+
+        function updateMapModeButtons() {
+            const routeBtn = document.getElementById('map-mode-route-btn');
+            const allBtn = document.getElementById('map-mode-all-btn');
+            if (currentMapMode === 'route') {
+                routeBtn.className = 'px-4 py-2.5 rounded-2xl btn-nature-gold text-xs font-heading font-extrabold';
+                allBtn.className = 'px-4 py-2.5 rounded-2xl nature-glass text-xs font-heading font-bold';
+            } else {
+                allBtn.className = 'px-4 py-2.5 rounded-2xl btn-nature-gold text-xs font-heading font-extrabold';
+                routeBtn.className = 'px-4 py-2.5 rounded-2xl nature-glass text-xs font-heading font-bold';
+            }
+        }
+
+        function renderActiveRouteMap(plan, stops, drawPolyline = true) {
+            document.getElementById('route-map-heading').textContent = currentMapMode === 'all'
+                ? "Қазақстанның 11 туристік өңірі картада"
+                : `${plan.destination} — маршрут нүктелері (${plan.days} күн)`;
+            document.getElementById('route-stops-count-badge').textContent = `${stops.length} реттік нүкте`;
+
+            if (typeof L === 'undefined') {
+                showFallbackVectorNavigator();
+            } else if (!routeMapInstance) {
+                initActiveRouteMap();
+            }
+
+            if (routeMapInstance && routeLayerGroup) {
+                routeLayerGroup.clearLayers();
+                routeMarkerInstances = [];
+
+                const latLngs = [];
+
+                stops.forEach((stop, index) => {
+                    const latLng = stop.coords;
+                    latLngs.push(latLng);
+
+                    const icon = L.divIcon({
+                        className: 'custom-seq-div-icon',
+                        html: `<div id="map-seq-badge-${index}" class="route-seq-marker ${index === 0 ? 'is-active' : ''}">${stop.seq}</div>`,
+                        iconSize: [34, 34],
+                        iconAnchor: [17, 17]
+                    });
+
+                    const marker = L.marker(latLng, { icon }).addTo(routeLayerGroup);
+                    const popupHtml = `
+                        <div style="min-width:225px;font-family:'Inter',sans-serif;">
+                            <img src="${stop.photo}" alt="${stop.place}" style="width:100%;height:96px;object-fit:cover;border-radius:10px;margin-bottom:8px;">
+                            <div style="font-weight:800;color:#143B2E;font-size:12px;margin-bottom:2px;">#${stop.seq}-орын • ${stop.dayNumber}-күн (${stop.time})</div>
+                            <div style="font-weight:700;font-size:14px;color:#10241D;margin-bottom:4px;">${stop.place}</div>
+                            <div style="font-size:12px;color:#25312D;line-height:1.4;margin-bottom:8px;">${stop.desc}</div>
+                            <a href="${stop.gisUrl}" target="_blank" rel="noopener noreferrer"
+                               style="display:inline-block;padding:6px 10px;border-radius:8px;background:#D4AF37;color:#0A0F0D;font-weight:800;font-size:11px;text-decoration:none;">
+                               🧭 2GIS арқылы бағыт ашу ↗
+                            </a>
+                        </div>
+                    `;
+                    marker.bindPopup(popupHtml);
+                    marker.on('click', () => highlightRouteStop(index, false));
+                    routeMarkerInstances.push(marker);
+                });
+
+                if (drawPolyline && latLngs.length > 1) {
+                    L.polyline(latLngs, {
+                        color: '#D4AF37',
+                        weight: 4,
+                        opacity: 0.92,
+                        dashArray: '8, 8'
+                    }).addTo(routeLayerGroup);
+                }
+
+                if (latLngs.length > 1) {
+                    const bounds = L.latLngBounds(latLngs);
+                    routeMapInstance.fitBounds(bounds, { padding: [45, 45], maxZoom: 13 });
+                } else if (latLngs.length === 1) {
+                    routeMapInstance.setView(latLngs[0], 12);
+                }
+
+                setTimeout(() => {
+                    if (routeMapInstance) routeMapInstance.invalidateSize();
+                }, 200);
+            }
+
+            renderFallbackVectorSvg(stops);
+
+            const chipsContainer = document.getElementById('route-sequence-chips');
+            chipsContainer.innerHTML = stops.map((stop, idx) => `
+                <button type="button" id="route-chip-${idx}" onclick="highlightRouteStop(${idx}, true)"
+                        class="px-3 py-1.5 rounded-xl text-xs font-heading font-bold transition-all flex items-center gap-1.5 ${idx === 0 ? 'bg-forest-800 text-gold-400 border border-gold-500' : 'planner-subcard hover:border-gold-500'}">
+                    <span class="w-4 h-4 rounded-full bg-gold-500 text-forest-950 text-[10px] font-extrabold inline-flex items-center justify-center">${stop.seq}</span>
+                    <span>${stop.place}</span>
+                </button>
+            `).join('');
+
+            if (stops.length > 0) highlightRouteStop(0, false);
+        }
+
+        function highlightRouteStop(index, openMapPopup = true) {
+            const stop = flattenedRouteStops[index];
+            if (!stop) return;
+            activeStopIndex = index;
+
+            document.querySelectorAll('.route-seq-marker').forEach((el, i) => {
+                if (i === index) el.classList.add('is-active');
+                else el.classList.remove('is-active');
+            });
+
+            flattenedRouteStops.forEach((_, i) => {
+                const chip = document.getElementById(`route-chip-${i}`);
+                if (!chip) return;
+                chip.className = i === index
+                    ? 'px-3 py-1.5 rounded-xl text-xs font-heading font-bold bg-forest-800 text-gold-400 border border-gold-500 transition-all flex items-center gap-1.5'
+                    : 'px-3 py-1.5 rounded-xl text-xs font-heading font-bold planner-subcard hover:border-gold-500 transition-all flex items-center gap-1.5';
+            });
+
+            const gpsFormatted = `${stop.coords[0].toFixed(4)}° С, ${stop.coords[1].toFixed(4)}° Ш`;
+            const legDistEl = document.getElementById('route-leg-distance-text');
+            if (legDistEl) {
+                if (index === 0) {
+                    legDistEl.textContent = `#1-бастапқы нүкте • ${stop.place}`;
+                } else {
+                    const prevStop = flattenedRouteStops[index - 1];
+                    const distKm = calcHaversineKm(prevStop.coords, stop.coords);
+                    legDistEl.textContent = `#${index} → #${index + 1} нүкте арасы: ~${distKm} км`;
+                }
+            }
+
+            const fallbackCoordsEl = document.getElementById('fallback-map-coords');
+            if (fallbackCoordsEl) fallbackCoordsEl.textContent = `GPS: ${gpsFormatted}`;
+
+            document.getElementById('stop-detail-photo').src = stop.photo;
+            document.getElementById('stop-detail-seq').textContent = `#${stop.seq}-орын`;
+            document.getElementById('stop-detail-day-time').textContent = currentMapMode === 'all' ? stop.time : `${stop.dayNumber}-күн • ${stop.time}`;
+            document.getElementById('stop-detail-gps').textContent = gpsFormatted;
+            document.getElementById('stop-detail-name').textContent = stop.place;
+            document.getElementById('stop-detail-desc').textContent = stop.desc;
+            document.getElementById('stop-detail-2gis-link').href = stop.gisUrl;
+            document.getElementById('stop-detail-google-link').href = `https://maps.google.com/?q=${stop.coords[0]},${stop.coords[1]}`;
+
+            renderFallbackVectorSvg(flattenedRouteStops);
+
+            if (routeMapInstance && routeMarkerInstances[index]) {
+                routeMapInstance.panTo(stop.coords, { animate: true });
+                if (openMapPopup) routeMarkerInstances[index].openPopup();
+            }
+        }
+
+        // =========================================================================
+        // 11. PDF ЖӘНЕ .TXT ЭКСПОРТ
+        // =========================================================================
+        function exportPlanToPDF(planOverride = null) {
+            const plan = planOverride || currentPlanObj;
+            if (!plan) return;
+
+            const sheet = document.getElementById('pdf-print-sheet');
+            sheet.innerHTML = `
+                <div style="border-bottom: 3px solid #143B2E; padding-bottom: 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h1 style="font-size: 24px; font-weight: 800; color: #143B2E; margin: 0;">SAPAR AI — Жеке Саяхат Жоспары</h1>
+                        <p style="font-size: 12px; color: #555; margin: 4px 0 0;">Қазақстанның табиғатына ақылды эко-саяхат экожүйесі</p>
+                    </div>
+                    <div style="text-align: right; font-size: 12px; color: #B88A3E; font-weight: 700;">
+                        Күні: ${plan.createdAt}
+                    </div>
+                </div>
+
+                <div style="background: #F8F5EE; padding: 16px; border-radius: 12px; margin-bottom: 20px;">
+                    <h2 style="font-size: 20px; font-weight: 700; color: #10241D; margin: 0 0 8px;">Бағыт: ${plan.originCity} → ${plan.destination}</h2>
+                    <p style="font-size: 13px; margin: 4px 0;"><strong>Ұзақтығы мен құрамы:</strong> ${plan.days} күн • ${plan.travelers} саяхатшы • ${plan.transport} • «${plan.budget}»</p>
+                    <p style="font-size: 13px; margin: 4px 0;"><strong>Жалпы бюджет сметасы:</strong> <span style="color: #143B2E; font-weight: 800; font-size: 15px;">${plan.totalCost}</span></p>
+                    <p style="font-size: 12px; margin: 4px 0;"><strong>2GIS мекенжайы:</strong> ${plan.gisAddress}</p>
+                </div>
+
+                <h3 style="font-size: 15px; font-weight: 700; color: #143B2E; border-bottom: 1px solid #ddd; padding-bottom: 6px; margin-bottom: 12px;">Күндер бойынша бағдарлама</h3>
+                ${plan.schedule.map((d, idx) => `
+                    <div style="margin-bottom: 14px;">
+                        <h4 style="font-size: 14px; font-weight: 700; color: #B88A3E; margin: 0 0 6px;">${idx + 1}-күн: ${d.title}</h4>
+                        ${d.stops.map(s => `
+                            <p style="font-size: 12px; margin: 4px 0 4px 12px; line-height: 1.45;">
+                                <strong>${s.time} — ${s.place}:</strong> ${s.desc}
+                            </p>
+                        `).join('')}
+                    </div>
+                `).join('')}
+
+                <h3 style="font-size: 15px; font-weight: 700; color: #143B2E; border-bottom: 1px solid #ddd; padding-bottom: 6px; margin: 18px 0 10px;">Бюджет бөлінісі және Кеңестер</h3>
+                <p style="font-size: 12px; margin: 4px 0;">Көлік: ${plan.breakdown.transport} | Тұру: ${plan.breakdown.stay} | Тамақтану: ${plan.breakdown.food} | Парк & Гид: ${plan.breakdown.guidePark}</p>
+                <p style="font-size: 12px; margin: 8px 0;"><strong>Қажетті жабдықтар:</strong> ${plan.gear.join(', ')}.</p>
+                <p style="font-size: 12px; color: #354C44; margin-top: 8px;"><strong>Кеңес:</strong> ${plan.travelAdvice}</p>
+            `;
+
+            const wrapper = document.getElementById('pdf-export-wrapper');
+            wrapper.classList.remove('hidden');
+
+            if (typeof html2pdf !== 'undefined') {
+                const opt = {
+                    margin: 10,
+                    filename: `Sapar-AI-${plan.destination.replace(/\s+/g, '-')}.pdf`,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+                html2pdf().set(opt).from(sheet).save().then(() => {
+                    wrapper.classList.add('hidden');
+                    showToast("Сапар жоспары PDF форматында сәтті сақталды!");
+                }).catch(() => {
+                    wrapper.classList.add('hidden');
+                    window.print();
+                });
+            } else {
+                window.print();
+                wrapper.classList.add('hidden');
+            }
+        }
+
+        function downloadPlanTxt() {
+            if (!currentPlanText) return;
+            const blob = new Blob([currentPlanText], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Sapar-AI-Marshrut.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("Маршрут .TXT файл ретінде жүктелді!");
+        }
+
+        function copyPlanText() {
+            const ta = document.createElement('textarea');
+            ta.value = currentPlanText;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast("Маршрут мәтіні алмасу буферіне көшірілді!");
+            } catch (err) {
+                showToast("Көшіру кезінде қате орын алды.");
+            }
+            document.body.removeChild(ta);
+        }
+
+        // =========================================================================
+        // 12. САПАР ТАРИХЫ (LOCALSTORAGE)
+        // =========================================================================
+        function savePlanToHistory(plan) {
+            tripHistory = [plan, ...tripHistory.filter(item => !(item.destination === plan.destination && item.days === plan.days && item.originCity === plan.originCity))].slice(0, 9);
+            localStorage.setItem('sapar_ai_history', JSON.stringify(tripHistory));
+            renderTripHistory();
+        }
+
+        function renderTripHistory() {
+            const grid = document.getElementById('trip-history-grid');
+            if (!grid) return;
+
+            if (!tripHistory.length) {
+                grid.innerHTML = `
+                    <div class="md:col-span-3 nature-glass rounded-3xl p-8 text-center border border-dashed border-gold-500/30">
+                        <p class="text-sm opacity-75">Әзірге сақталған сапар тарихы бос. Жоғарыдағы <strong>Сапар құрастыру</strong> бөлімінен жаңа сапар жасаңыз!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = tripHistory.map((item, idx) => `
+                <div class="nature-glass rounded-3xl p-5 border border-gold-500/25 flex flex-col justify-between gap-4 shadow-lg">
+                    <div>
+                        <div class="flex items-center justify-between text-xs opacity-70 mb-1.5">
+                            <span>📅 ${item.createdAt}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-gold-500/15 text-gold-600 dark:text-gold-400 font-heading font-bold">${item.budget}</span>
+                        </div>
+                        <h4 class="font-display text-2xl font-bold leading-snug">${item.originCity} → ${item.destination}</h4>
+                        <p class="text-xs opacity-80 mt-1">${item.days} күн • ${item.travelers} адам • ${item.transport}</p>
+                        <div class="font-heading text-lg font-extrabold text-gold-600 dark:text-gold-400 mt-2">${item.totalCost}</div>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-3 border-t border-forest-800/10 dark:border-gold-500/20">
+                        <button type="button" onclick="loadHistoryItem(${idx})" class="flex-1 py-2 px-3 rounded-xl btn-nature-forest text-xs font-heading font-bold">
+                            Ашу
+                        </button>
+                        <button type="button" onclick="exportHistoryItemToPDF(${idx})" class="py-2 px-3 rounded-xl btn-nature-gold text-xs font-heading font-extrabold" title="PDF жүктеу">
+                            📄 PDF
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadHistoryItem(idx) {
+            const item = tripHistory[idx];
+            if (!item) return;
+            renderPlanOutput(item, false);
+            document.getElementById('ai-planner').scrollIntoView({ behavior: 'smooth' });
+            showToast(`«${item.destination}» сапары тарихтан жүктелді.`);
+        }
+
+        function exportHistoryItemToPDF(idx) {
+            const item = tripHistory[idx];
+            if (item) exportPlanToPDF(item);
+        }
+
+        function clearTripHistory() {
+            tripHistory = [];
+            localStorage.removeItem('sapar_ai_history');
+            renderTripHistory();
+            showToast("Сапар тарихы тазаланды.");
+        }
+
+        // =========================================================================
+        // 13. БАЙЛАНЫС ФОРМАСЫ
+        // =========================================================================
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('contact-name').value.trim();
+            showToast(`Рақмет, ${name}! Хабарламаңыз Sapar AI командасына сәтті жіберілді.`);
+            e.target.reset();
+        }
+
+        // =========================================================================
+        // 14. SAPAR AI КӨМЕКШІСІ (BACKEND-PROXY СӘУЛЕТІ + ҚАЗАҚША AI ЖАУАПТАР)
+        // =========================================================================
+        const SAPAR_AI_BACKEND_ENDPOINT = "/api/sapar-ai";
+
+        function updateAssistantContextSummary(plan) {
+            if (!plan) return;
+            const routeEl = document.getElementById('ai-ctx-route');
+            const detailsEl = document.getElementById('ai-ctx-details');
+            const budgetEl = document.getElementById('ai-ctx-budget');
+            if (routeEl) routeEl.textContent = `${plan.originCity} → ${plan.destination} (${plan.days} күн)`;
+            if (detailsEl) detailsEl.textContent = `${plan.travelers} адам • ${plan.budget} • ${plan.transport.split('/')[0].trim()}`;
+            if (budgetEl) budgetEl.textContent = `Есептелген шығын: ${plan.totalCost}`;
+        }
+
+        function initAssistantStudioWelcome(plan) {
+            const box = document.getElementById('studio-chat-messages');
+            if (!box) return;
+            const destLabel = plan ? plan.destination : 'Көлсай көлдері';
+            box.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-forest-800 text-gold-400 flex items-center justify-center text-sm font-bold shrink-0">✦</div>
+                    <div class="p-4 rounded-2xl rounded-tl-none planner-subcard text-sm leading-relaxed max-w-[88%] shadow-sm space-y-2">
+                        <div>
+                            Сәлеметсіз бе! Мен — <strong>Sapar AI Көмекшісі</strong>. Қазір сізде <strong>${destLabel}</strong> бағыты белсенді тұр.
+                        </div>
+                        <div class="text-xs opacity-85">
+                            Маған сапар бағытын, бюджетті (мысалы, <em>«150 000 теңгеге қайда баруға болады?»</em>), демалыс орындарын, ауа райын немесе қалалардың табиғатын қазақша жазыңыз — қажет болса, маршрутты бірден өзгертіп беремін!
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function resetAssistantChat() {
+            initAssistantStudioWelcome(currentPlanObj);
+            showToast("Sapar AI диалогы жаңартылды.");
+        }
+
+        function askStudioPrompt(promptText) {
+            const input = document.getElementById('studio-chat-input');
+            if (!input) return;
+            input.value = promptText;
+            handleStudioChatSubmit(new Event('submit'));
+        }
+
+        function applyAiRecommendationToPlanner(destName, days, budgetLevel) {
+            const matched = natureDestinations.find(d => d.name === destName);
+            if (matched) {
+                document.getElementById('plan-dest-select').value = matched.name;
+            }
+            if (days) {
+                const clampedDays = Math.min(Math.max(parseInt(days, 10) || 3, 1), 7);
+                document.getElementById('plan-days-slider').value = clampedDays;
+                updateDaysBadge(clampedDays);
+            }
+            if (budgetLevel) {
+                const radio = document.querySelector(`input[name="plan_budget"][value="${budgetLevel}"]`);
+                if (radio) radio.checked = true;
+            }
+            document.getElementById('ai-planner').scrollIntoView({ behavior: 'smooth' });
+            handleGeneratePlan();
+        }
+
+        function toggleChatModal() {
+            const modal = document.getElementById('chat-modal');
+            modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden')) document.getElementById('chat-input').focus();
+        }
+
+        function sendQuickChat(text) {
+            document.getElementById('chat-input').value = text;
+            handleChatSubmit(new Event('submit'));
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        async function requestSaparAiResponse(message) {
+            const contextPayload = currentPlanObj ? {
+                originCity: currentPlanObj.originCity,
+                destination: currentPlanObj.destination,
+                days: currentPlanObj.days,
+                travelers: currentPlanObj.travelers,
+                budgetLevel: currentPlanObj.budget,
+                estimatedTotalKzt: currentPlanObj.totalNumeric,
+                transport: currentPlanObj.transport
+            } : null;
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+                const response = await fetch(SAPAR_AI_BACKEND_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message,
+                        language: 'kk',
+                        context: contextPayload
+                    }),
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data && typeof data.reply === 'string' && data.reply.trim()) {
+                        return data.reply.trim();
+                    }
+                }
+            } catch (err) {
+                // Серверлік прокси қосылмаған жағдайда қазақша интеллектуалды қозғалтқышқа өту
+            }
+
+            return getSmartKazakhAiReply(message, contextPayload);
+        }
+
+        async function handleStudioChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('studio-chat-input');
+            const sendBtn = document.getElementById('studio-chat-send-btn');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            appendStudioMsg('user', escapeHtml(msg));
+            input.value = '';
+            sendBtn.disabled = true;
+            sendBtn.textContent = '...';
+
+            const typingId = appendStudioTyping();
+            const replyHtml = await requestSaparAiResponse(msg);
+            removeTypingIndicator(typingId);
+            appendStudioMsg('ai', replyHtml);
+
+            sendBtn.disabled = false;
+            sendBtn.textContent = 'Сұрау';
+        }
+
+        function appendStudioTyping() {
+            const box = document.getElementById('studio-chat-messages');
+            const id = 'studio_typing_' + Date.now();
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'flex items-start gap-3';
+            div.innerHTML = `
+                <div class="w-9 h-9 rounded-xl bg-forest-800 text-gold-400 flex items-center justify-center text-sm font-bold shrink-0">✦</div>
+                <div class="px-4 py-3 rounded-2xl rounded-tl-none planner-subcard text-xs opacity-75">
+                    Sapar AI талдап, жауап құрастыруда...
+                </div>
+            `;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+            return id;
+        }
+
+        function appendStudioMsg(sender, html) {
+            const box = document.getElementById('studio-chat-messages');
+            if (!box) return;
+            const div = document.createElement('div');
+            if (sender === 'user') {
+                div.className = 'flex justify-end';
+                div.innerHTML = `<div class="px-4 py-3 rounded-2xl rounded-tr-none bg-forest-800 text-white text-sm max-w-[82%] shadow-sm">${html}</div>`;
+            } else {
+                div.className = 'flex items-start gap-3';
+                div.innerHTML = `
+                    <div class="w-9 h-9 rounded-xl bg-forest-800 text-gold-400 flex items-center justify-center text-sm font-bold shrink-0">✦</div>
+                    <div class="p-4 rounded-2xl rounded-tl-none planner-subcard text-sm max-w-[88%] leading-relaxed shadow-sm">${html}</div>
+                `;
+            }
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function handleChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('chat-send-btn');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            appendChatMsg('user', escapeHtml(msg));
+            input.value = '';
+            sendBtn.disabled = true;
+            sendBtn.textContent = '...';
+
+            const typingId = appendTypingIndicator();
+            const replyHtml = await requestSaparAiResponse(msg);
+            removeTypingIndicator(typingId);
+            appendChatMsg('ai', replyHtml);
+
+            sendBtn.disabled = false;
+            sendBtn.textContent = 'Жіберу';
+        }
+
+        function appendTypingIndicator() {
+            const box = document.getElementById('chat-messages');
+            const id = 'typing_' + Date.now();
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'flex items-start gap-2.5';
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-xl bg-forest-800 text-gold-400 flex items-center justify-center text-xs font-bold shrink-0">✦</div>
+                <div class="px-4 py-3 rounded-2xl rounded-tl-none bg-white/95 dark:bg-graphite-800/95 border border-gold-500/20 text-xs opacity-75">
+                    Sapar AI жауап дайындауда...
+                </div>
+            `;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+            return id;
+        }
+
+        function removeTypingIndicator(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function appendChatMsg(sender, html) {
+            const box = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            if (sender === 'user') {
+                div.className = 'flex justify-end';
+                div.innerHTML = `<div class="px-4 py-3 rounded-2xl rounded-tr-none bg-forest-800 text-white text-sm max-w-[80%] shadow-sm">${html}</div>`;
+            } else {
+                div.className = 'flex items-start gap-2.5';
+                div.innerHTML = `
+                    <div class="w-8 h-8 rounded-xl bg-forest-800 text-gold-400 flex items-center justify-center text-xs font-bold shrink-0">✦</div>
+                    <div class="p-4 rounded-2xl rounded-tl-none bg-white/95 dark:bg-graphite-800/95 border border-gold-500/20 text-sm max-w-[85%] leading-relaxed shadow-sm">${html}</div>
+                `;
+            }
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function getSmartKazakhAiReply(query, ctx = null) {
+            const q = query.toLowerCase();
+            const numMatch = q.replace(/\s+/g, '').match(/(\d{4,7})/);
+            const dayMatch = q.match(/(\d+)\s*күн/i);
+            const requestedDays = dayMatch ? Math.min(Math.max(parseInt(dayMatch[1], 10), 1), 7) : (ctx?.days || 3);
+
+            // 1. Демалу және тұру орындары туралы сұрақтар
+            if (q.includes('демал') || q.includes('қонақ') || q.includes('эко-ауыл') || q.includes('тұру') || q.includes('қай жерде')) {
+                const activeDest = ctx?.destination || 'Көлсай көлдері';
+                return `<strong>${activeDest}</strong> және жақын маңда демалуға арналған ұсыныстар:<br>• <strong>Табиғи этно-ауылдар мен қонақ үйлер:</strong> Саты және Қарабұлақ ауылдарындағы үйлер (Көлсай/Қайыңды үшін), Бурабай кентіндегі демалыс аймақтары немесе Бұқтырма жағалауы.<br>• <strong>Қалалық жайлылық:</strong> Астана мен Алматыдағы қонақ үйлер немесе Түркістандағы Керуен-Сарай маңы.<br>• <strong>Кеңес:</strong> Демалыс маусымында орынды 5–7 күн бұрын брондап, таңғы серуенге ерте шыққан жөн.<br><button type="button" onclick="applyAiRecommendationToPlanner('${activeDest}', ${requestedDays}, 'Стандарт')" class="mt-2.5 px-3.5 py-1.5 rounded-xl btn-nature-gold text-xs font-heading font-extrabold">✦ Осы бағытты жоспарлаушыға қолдану</button>`;
+            }
+
+            // 2. Бюджетке сәйкес бағыт ұсыну
+            if (q.includes('бюджет') || q.includes('теңге') || q.includes('₸') || q.includes('ақша') || numMatch) {
+                const amount = numMatch ? parseInt(numMatch[1], 10) : 180000;
+                if (amount <= 140000) {
+                    return `<strong>${amount.toLocaleString('ru-RU')} ₸ бюджетке</strong> ең тиімді бағыттар:<br>• <strong>Шарын шатқалы (${requestedDays} күн, Эконом)</strong> — жақын әрі қызықты каньон маршруты.<br>• <strong>Түркістан (${requestedDays} күн, Эконом)</strong> — тарихи кешендер мен кешкі серуен.<br><button type="button" onclick="applyAiRecommendationToPlanner('Шарын шатқалы', ${requestedDays}, 'Эконом')" class="mt-2.5 px-3.5 py-1.5 rounded-xl btn-nature-gold text-xs font-heading font-extrabold">✦ Шарын маршрутын (${requestedDays} күн) құру</button>`;
+                } else if (amount <= 290000) {
+                    return `<strong>${amount.toLocaleString('ru-RU')} ₸ бюджетке</strong> оңтайлы нұсқалар:<br>• <strong>Көлсай көлдері (${requestedDays} күн, Стандарт)</strong> — тау көлдері мен шыршалы соқпақтар.<br>• <strong>Бурабай (${requestedDays} күн, Стандарт)</strong> — қарағайлы ормандар мен көл жағалауы.<br><button type="button" onclick="applyAiRecommendationToPlanner('Көлсай көлдері', ${requestedDays}, 'Стандарт')" class="mt-2.5 px-3.5 py-1.5 rounded-xl btn-nature-gold text-xs font-heading font-extrabold">✦ Көлсай маршрутын (${requestedDays} күн) құру</button>`;
+                } else {
+                    return `<strong>${amount.toLocaleString('ru-RU')} ₸ бюджетпен</strong> кеңейтілген немесе шалғай сапарға шығуға болады:<br>• <strong>Бозжыра (${requestedDays} күн, Премиум/Стандарт)</strong> — Үстірттің борлы шатқалдары.<br>• <strong>Қатонқарағай (${requestedDays} күн)</strong> — Оңтүстік Алтай табиғаты.<br><button type="button" onclick="applyAiRecommendationToPlanner('Бозжыра', ${requestedDays}, 'Премиум')" class="mt-2.5 px-3.5 py-1.5 rounded-xl btn-nature-gold text-xs font-heading font-extrabold">✦ Бозжыра маршрутын (${requestedDays} күн) құру</button>`;
+                }
+            }
+
+            // 3. Нақты өңірлер бойынша сұрақтар
+            const matchedPlace = natureDestinations.find(d =>
+                q.includes(d.name.toLowerCase()) ||
+                q.includes(d.name.split(' ')[0].toLowerCase())
+            );
+            if (matchedPlace) {
+                return `<strong>${matchedPlace.name}</strong> (${matchedPlace.region}):<br>• <strong>Сипаттама:</strong> ${matchedPlace.fullStory}<br>• <strong>Ауа райы мен маусым:</strong> ${matchedPlace.weatherSummary} (${matchedPlace.bestSeason}).<br>• <strong>Кеңес:</strong> ${matchedPlace.travelAdvice}<br><button type="button" onclick="applyAiRecommendationToPlanner('${matchedPlace.name}', ${requestedDays}, '${ctx?.budgetLevel || 'Стандарт'}')" class="mt-2.5 px-3.5 py-1.5 rounded-xl btn-nature-gold text-xs font-heading font-extrabold">✦ ${matchedPlace.name} маршрутын құру</button>`;
+            }
+
+            // 4. Жалпы қазақша саяхат көмегі
+            const activeDest = ctx?.destination || 'Көлсай көлдері';
+            return `Сұрағыңызға рақмет! <strong>«${query}»</strong> бойынша кеңес:<br>• Қазір сізде <strong>${activeDest}</strong> (${requestedDays} күн) таңдалған.<br>• Егер белгілі бір өңірді (мысалы, <em>Астана, Бурабай, Көлсай, Қайыңды, Шарын, Бозжыра, Түркістан, Қатонқарағай</em>) немесе бюджетті (₸) көрсетсеңіз, нақты ұсыныс пен дайын маршрут батырмасын шығарамын.`;
+        }
+
+        // =========================================================================
+        // 15. SCROLL REVEAL ЖӘНЕ TOAST ХАБАРЛАМАЛАРЫ
+        // =========================================================================
+        function initScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
+        }
+
+        function showToast(text) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'px-4 py-3 rounded-2xl bg-forest-900 text-white border border-gold-500/45 shadow-2xl text-xs sm:text-sm font-heading font-bold flex items-center gap-2 transition-opacity duration-300';
+            toast.innerHTML = `<span class="text-gold-400">✦</span><span>${text}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+    </script>
+</body>
+</html>
